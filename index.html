@@ -37,6 +37,17 @@
         </ol>
       </nav>
     </div>
+    <div class="stp-meter">
+      <div class="stp-meter__inner">
+        <div class="stp-meter__bar" id="meter-bar" role="progressbar" aria-label="Module progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+          <span class="stp-meter__seg"><span class="stp-meter__fill"></span></span>
+          <span class="stp-meter__seg"><span class="stp-meter__fill"></span></span>
+          <span class="stp-meter__seg"><span class="stp-meter__fill"></span></span>
+          <span class="stp-meter__seg"><span class="stp-meter__fill"></span></span>
+        </div>
+        <p class="stp-meter__text" id="meter-text" aria-hidden="true">0% complete</p>
+      </div>
+    </div>
   </header>
 
   <main id="main" class="stp-main" tabindex="-1">
@@ -47,8 +58,52 @@
       </div>
     </div>
 
+    <!-- ===================== Opening screen ===================== -->
+    <section class="stp-intro" id="sec-intro" aria-labelledby="h-intro" hidden>
+      <div class="stp-intro__text">
+        <span class="tl-label">Phishing awareness</span>
+        <hr class="tl-accent-rule stp-intro__rule">
+        <h1 class="tl-display stp-intro__title stp-focus-target" id="h-intro" tabindex="-1">Spot the <em>Phish</em></h1>
+        <p class="tl-lead">Most scams arrive as ordinary-looking email. In about 10 minutes you’ll learn the 5 places they give themselves away, then practice on an inbox that looks like the real thing.</p>
+        <ul class="stp-intro__facts">
+          <li><svg class="stp-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 7.5V12l3 2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>About 10 minutes</li>
+          <li><svg class="stp-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="13" y="4" width="7" height="7" rx="1" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="4" y="13" width="7" height="7" rx="1" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="13" y="13" width="7" height="7" rx="1" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>4 short parts</li>
+          <li><svg class="stp-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="3" width="10" height="18" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M11 18h2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>Laptop or phone</li>
+        </ul>
+        <h2 class="stp-intro__h">By the end, you’ll be able to</h2>
+        <ul class="stp-intro__goals">
+          <li>Explain why phishing works on busy, careful people</li>
+          <li>Spot the 5 tells: sender, urgency, links, attachments and requests</li>
+          <li>Check where a link really goes before you open it</li>
+          <li>Report a suspicious email, and know what to do if you’ve already clicked</li>
+        </ul>
+        <div class="stp-intro__go">
+          <button type="button" class="tl-btn tl-btn--primary" id="intro-start">Start the module</button>
+          <p class="tl-small">Your place is saved as you go, so you can stop and come back.</p>
+        </div>
+      </div>
+      <div class="stp-intro__art">
+        <svg viewBox="0 0 480 560" preserveAspectRatio="xMidYMax slice" role="img" aria-labelledby="intro-art-t">
+          <title id="intro-art-t">A sealed envelope rests on calm water at dawn while a magnifying glass looks closely at it.</title>
+          <rect width="480" height="560" fill="#E8F2F0"/>
+          <circle cx="352" cy="128" r="54" fill="#FBBF24"/>
+          <path d="M0 214h480" stroke="#FAF8F3" stroke-width="2"/>
+          <g transform="rotate(-8 214 330)">
+            <rect x="104" y="252" width="220" height="150" rx="3" fill="#FFFFFF" stroke="#1F2421" stroke-width="2"/>
+            <path d="M104 252l110 82 110-82" fill="none" stroke="#1F2421" stroke-width="2" stroke-linejoin="round"/>
+            <path d="M104 402l84-70M324 402l-84-70" fill="none" stroke="#1F2421" stroke-width="1.5"/>
+            <circle cx="214" cy="334" r="13" fill="#0F766E"/>
+          </g>
+          <circle cx="306" cy="372" r="58" fill="#FAF8F3" fill-opacity="0.35" stroke="#1F2421" stroke-width="6"/>
+          <path d="M348 414l52 52" stroke="#1F2421" stroke-width="14" stroke-linecap="round"/>
+          <path class="stp-wave" d="M-40 470c53-14 107-14 160 0s107 14 160 0 107-14 160 0 107 14 160 0v120H-40z" fill="#0F766E"/>
+          <path d="M60 512c6-3 12-3 12 0s6 3 12 0M300 524c6-3 12-3 12 0s6 3 12 0M180 540c6-3 12-3 12 0s6 3 12 0" fill="none" stroke="#FAF8F3" stroke-width="2.5" stroke-linecap="round"/>
+        </svg>
+      </div>
+    </section>
+
     <!-- ===================== 1. Why phishing works ===================== -->
-    <section class="stp-section" id="sec-story" aria-labelledby="h-story" data-section="0">
+    <section class="stp-section" id="sec-story" aria-labelledby="h-story" data-section="0" hidden>
       <div class="stp-section__head">
         <span class="tl-label">Part 1 of 4</span>
         <h1 class="tl-h2 stp-focus-target" id="h-story" tabindex="-1">Why phishing works</h1>
@@ -397,7 +452,7 @@
 
     <!-- ===================== 4. Check ===================== -->
     <section class="stp-section" id="sec-check" aria-labelledby="h-check" data-section="3" hidden>
-      <div class="stp-section__head">
+      <div class="stp-section__head" id="check-head">
         <span class="tl-label">Part 4 of 4</span>
         <h1 class="tl-h2 stp-focus-target" id="h-check" tabindex="-1">Check what you know</h1>
         <p class="tl-lead" id="check-lead">6 questions. You need 80% (5 of 6) to pass. Your first answer to each question counts.</p>
@@ -412,7 +467,7 @@
   <footer class="stp-footer">
     <div class="stp-footer__inner">
       <img src="assets/logo-mark.svg" alt="" width="28" height="28">
-      <p class="tl-fine">Made by Tideline Learning Studio. Harborview Credit Union, its people and every address in this module are fictional. Addresses use reserved example domains (.example, .test, example.com) that can’t reach a real site.</p>
+      <div id="footer-text"><p class="tl-fine">Made by Tideline Learning Studio. Harborview Credit Union, its people and every address in this module are fictional. Addresses use reserved example domains (.example, .test, example.com) that can’t reach a real site.</p></div>
     </div>
   </footer>
 

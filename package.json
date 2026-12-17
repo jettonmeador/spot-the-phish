@@ -6,8 +6,8 @@
   "scripts": {
     "build": "node scripts/build.cjs",
     "serve": "node scripts/serve.cjs",
-    "check": "node scripts/check.cjs index.html harness/index.html",
-    "test": "node tests/scorm.test.cjs && node tests/a11y.test.cjs",
+    "check": "node scripts/check.cjs index.html manager.html harness/index.html harness/scorm-again.html",
+    "test": "node tests/scorm.test.cjs && node tests/scorm-again.test.cjs && node tests/quirks.test.cjs && node tests/a11y.test.cjs",
     "verify": "npm run build && npm run check && npm test"
   },
   "devDependencies": {

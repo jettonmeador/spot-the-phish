@@ -104,6 +104,9 @@ async function audit(page, label) {
     await page.goto(`${base}/index.html`);
     const narrow = vp.width < 760;
 
+    await audit(page, 'Opening screen');
+    eq(await page.locator('#meter-bar').getAttribute('aria-valuenow'), '0', 'Progress meter starts at 0');
+    await page.click('#intro-start');
     await audit(page, 'Story, scene 1');
     for (let i = 1; i < 5; i++) {
       await page.click('#story-next');
@@ -155,6 +158,17 @@ async function audit(page, label) {
       await page.click('#q-next');
     }
     await audit(page, 'Result, passed');
+    eq(await page.locator('#meter-bar').getAttribute('aria-valuenow'), '100', 'Progress meter reaches 100 when the module is done');
+    ok(await page.locator('.stp-card-print').isVisible(), 'The finished screen has the “what to do” summary card');
+    await page.click('.stp-answers summary');
+    await audit(page, 'Result, answers open');
+    await page.emulateMedia({ media: 'print' });
+    const printed = await page.evaluate(() => {
+      const vis = el => el.getBoundingClientRect().height > 0 && getComputedStyle(el).visibility !== 'hidden';
+      return { card: vis(document.querySelector('.stp-card-print')), header: vis(document.querySelector('.stp-header')), quiz: [...document.querySelectorAll('.stp-score, .stp-answers')].some(vis) };
+    });
+    ok(printed.card && !printed.header && !printed.quiz, 'Printing the finished screen prints only the summary card');
+    await page.emulateMedia({ media: 'screen' });
     ok(!errors.length, 'No JavaScript errors', errors.join('; '));
     await ctx.close();
   }
@@ -168,6 +182,9 @@ async function audit(page, label) {
     await page.keyboard.press('Tab');
     ok(await page.evaluate(() => document.activeElement.classList.contains('stp-skip')), 'First Tab reaches the Skip to content link');
     ok(await page.locator('.stp-skip').isVisible(), 'Skip link is visible when focused');
+    await page.focus('#intro-start');
+    await page.keyboard.press('Enter');
+    ok(await page.evaluate(() => document.activeElement.id === 'h-story'), 'Start the module moves focus to the first part’s heading');
     await page.focus('#story-next');
     await page.keyboard.press('Enter');
     ok(await page.evaluate(() => document.activeElement.classList.contains('stp-scene__title')), 'Next scene moves focus to the new scene’s title');
@@ -215,6 +232,7 @@ async function audit(page, label) {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
     const page = await ctx.newPage();
     await page.goto(`${base}/index.html`);
+    await page.tap('#intro-start');
     for (let i = 0; i < 5; i++) await page.click('#story-next');
     for (let i = 0; i < 5; i++) await page.click('#tell-next');
     await page.tap('[data-email="4"]');
@@ -237,6 +255,7 @@ async function audit(page, label) {
     const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 }, reducedMotion: motion });
     const page = await ctx.newPage();
     await page.goto(`${base}/index.html`);
+    await page.click('#intro-start');
     await page.click('#story-next');
     const m = await page.evaluate(() => {
       const scene = document.querySelector('.stp-scene:not([hidden])');
@@ -253,6 +272,22 @@ async function audit(page, label) {
     } else {
       ok(m.wave !== 'none', 'Motion allowed: the wave drifts gently');
       ok(m.settle === '1.3s', 'Motion allowed: scenes settle in over --tl-duration-scene');
+    }
+    await ctx.close();
+  }
+
+  /* ---------- Guide for managers ---------- */
+  console.log('\nGuide for managers');
+  for (const vp of [{ width: 1280, height: 800 }, { width: 390, height: 844, isMobile: true, hasTouch: true }]) {
+    const ctx = await browser.newContext({ viewport: { width: vp.width, height: vp.height }, isMobile: !!vp.isMobile, hasTouch: !!vp.hasTouch });
+    const page = await ctx.newPage();
+    await page.goto(`${base}/manager.html`);
+    await audit(page, `manager.html at ${vp.width}px`);
+    if (vp.width > 1000) {
+      await page.keyboard.press('Tab');
+      ok(await page.evaluate(() => document.activeElement.classList.contains('mg-skip')), 'Guide: first Tab reaches the Skip to content link');
+      eq(await page.locator('h1').count(), 1, 'Guide: one h1');
+      eq(await page.locator('h2').count(), 4, 'Guide: 4 sections (assign, records, results, huddle)');
     }
     await ctx.close();
   }

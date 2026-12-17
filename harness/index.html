@@ -24,7 +24,12 @@
           <button type="button" class="tl-btn tl-btn--secondary" id="btn-exit" disabled>Exit the module</button>
           <button type="button" class="tl-btn tl-btn--quiet" id="btn-reset">Clear learner record</button>
         </div>
+        <div class="hx-quirk">
+          <label class="tl-label-text" for="quirk">LMS behaviour</label>
+          <select class="tl-input hx-quirk__select" id="quirk"></select>
+        </div>
         <p class="hx-state" id="state" role="status">Loading…</p>
+        <p class="hx-links tl-small"><a href="scorm-again.html">Second check: the scorm-again runtime</a></p>
       </div>
     </div>
   </header>
@@ -32,6 +37,10 @@
   <main class="hx-main">
     <section class="hx-stage" aria-label="Module">
       <iframe id="module-frame" class="hx-frame" title="Spot the Phish module" src="about:blank"></iframe>
+      <div class="hx-popup-note" id="stage-note" hidden>
+        <p class="hx-popup-note__title">The module is open in a popup window</p>
+        <p class="tl-small">That’s how some LMSs launch courses. Close the popup, or press Exit the module, to end the session.</p>
+      </div>
     </section>
 
     <aside class="hx-panel" aria-label="LMS data">

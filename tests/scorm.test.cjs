@@ -4,7 +4,8 @@
 
     node tests/scorm.test.cjs
 
-  Launch 1: start fresh, work through the story and tells, answer 4 of the
+  Launch 1: start fresh on the opening screen, work through the story and
+            tells, answer 4 of the
             8 inbox emails, then quit halfway (the harness closes the module).
   Launch 2: resume in the same spot, finish the inbox, fail the check once
             (67%), retake and pass (100%), press Finish.
@@ -26,6 +27,12 @@ function loadContent() {
   return ctx.window.CONTENT;
 }
 
+// The compact bookmark (see js/app.js): 2~in~sec~max~st~tl~em~op~cur~q~qi~qr~att~sc~done
+function parseBookmark(str) {
+  const p = str.split('~');
+  assert.strictEqual(p.length, 15, 'bookmark has 15 fields: ' + str);
+  return { v: p[0], in: p[1], sec: +p[2], max: +p[3], st: +p[4], tl: +p[5], em: p[6], op: p[7], cur: p[8], q: p[9], qi: +p[10], qr: +p[11], att: p[12], sc: p[13], done: p[14] };
+}
 const TIMESPAN = /^\d{2,4}:\d{2}:\d{2}(\.\d{1,2})?$/;
 const TIME = /^\d{2}:\d{2}:\d{2}$/;
 let passed = 0;
@@ -84,6 +91,9 @@ function eq(a, b, msg) { assert.deepStrictEqual(a, b, msg + ` (got ${JSON.string
     console.log('Launch 1: fresh start, quit halfway through the inbox');
     await page.goto(`${base}/harness/index.html`);
     await page.evaluate(() => window.harness.ready);
+    await frame().locator('#intro-start').waitFor();
+    ok(await frame().locator('#sec-intro').isVisible(), 'First launch opens on the opening screen');
+    await frame().locator('#intro-start').click();
     await frame().locator('#story-next').waitFor();
 
     let all = await log();
@@ -96,6 +106,7 @@ function eq(a, b, msg) { assert.deepStrictEqual(a, b, msg + ` (got ${JSON.string
     eq(lastSet(s1, 'cmi.core.score.max'), '100', 'score.max set to 100');
     eq(lastSet(s1, 'cmi.core.exit'), 'suspend', 'exit set to suspend so a learner who leaves can come back');
     ok(await frame().locator('#preview-bar').isHidden(), 'Preview bar is hidden inside an LMS');
+    ok(!(await frame().locator('#footer-text').textContent()).includes('managers'), 'The guide for managers is not linked inside an LMS');
 
     for (let i = 0; i < 5; i++) await frame().locator('#story-next').click();
     eq((await log()).filter(c => c.args && c.args[0] === 'cmi.core.lesson_location').pop().args[1], 'tells-1', 'lesson_location tracks the tells (tells-1)');
@@ -108,15 +119,22 @@ function eq(a, b, msg) { assert.deepStrictEqual(a, b, msg + ` (got ${JSON.string
     await exitModule();
     all = await log();
     s1 = sessionCalls(all, 1);
-    const tail = s1.slice(-5).map(c => c.fn + (c.args[0] ? ' ' + c.args[0] : ''));
-    eq(tail, ['LMSSetValue cmi.core.lesson_location', 'LMSSetValue cmi.suspend_data', 'LMSSetValue cmi.core.session_time', 'LMSCommit', 'LMSFinish'],
-      'On quitting: bookmark, session_time, commit, then LMSFinish');
+    const tail = s1.slice(-3).map(c => c.fn + (c.args[0] ? ' ' + c.args[0] : ''));
+    eq(tail, ['LMSSetValue cmi.core.session_time', 'LMSCommit', 'LMSFinish'],
+      'On quitting: session_time, one commit, then LMSFinish (the bookmark was already sent)');
+    const commits1 = s1.filter(c => c.fn === 'LMSCommit').length;
+    const clicks1 = 1 + 5 + 5 + 4 * 2;
+    ok(commits1 <= 8, `Commits are batched: ${commits1} LMSCommit calls for about ${clicks1} clicks`);
+    const sdSets = sets(s1).filter(x => x[0] === 'cmi.suspend_data').map(x => x[1]);
+    eq(new Set(sdSets).size, sdSets.length, 'suspend_data is only sent when it changes');
     ok(TIMESPAN.test(lastSet(s1, 'cmi.core.session_time')), `session_time is a CMITimespan (${lastSet(s1, 'cmi.core.session_time')})`);
     eq(lastSet(s1, 'cmi.core.lesson_location'), 'inbox-' + EMAILS[3].id, 'lesson_location is the open email');
-    const sd1 = JSON.parse(lastSet(s1, 'cmi.suspend_data'));
+    const sd1 = parseBookmark(lastSet(s1, 'cmi.suspend_data'));
+    eq(sd1.v, '2', 'suspend_data: compact bookmark, version 2');
     eq(sd1.sec, 2, 'suspend_data: on part 3 (inbox)');
-    eq(sd1.em, 'srrs....', 'suspend_data: 4 inbox answers saved (s = safe, r = reported)');
-    ok(lastSet(s1, 'cmi.suspend_data').length < 4096, `suspend_data fits SCORM 1.2's 4096 limit (${lastSet(s1, 'cmi.suspend_data').length} characters)`);
+    eq(sd1.em, 'srrs----', 'suspend_data: 4 inbox answers saved (s = safe, r = reported)');
+    ok(lastSet(s1, 'cmi.suspend_data').length <= 64, `suspend_data is compact enough for an LMS that keeps only 255 characters (${lastSet(s1, 'cmi.suspend_data').length} characters)`);
+    ok(sdSets.every(x => x.length <= 255), 'Every suspend_data sent was 255 characters or fewer');
     let rec = await record();
     eq(rec.entry, 'resume', 'LMS will relaunch with entry = resume');
     eq(rec.lesson_status, 'incomplete', 'lesson_status still incomplete after quitting');
@@ -210,7 +228,10 @@ function eq(a, b, msg) { assert.deepStrictEqual(a, b, msg + ` (got ${JSON.string
     all = await log();
     const s3 = sessionCalls(all, 3);
     ok(!sets(s3).some(s => s[0] === 'cmi.core.lesson_status'), 'Reopening a passed module never downgrades lesson_status');
-    ok(/You passed/.test(await frame().locator('#result-title').textContent()), 'Reopening shows the passed result');
+    ok(/finished Spot the Phish/.test(await frame().locator('#result-title').textContent()), 'Reopening shows the finished screen');
+    ok(/Passed/.test(await frame().locator('.stp-score').textContent()), 'The finished screen shows the result: Passed');
+    ok(/100%/.test(await frame().locator('.stp-score').textContent()), 'The finished screen shows the score: 100%');
+    ok(await frame().locator('.stp-card-print').isVisible(), 'The printable summary card is on the finished screen');
     await exitModule();
     eq((await record()).lesson_status, 'passed', 'Still passed after a third session');
 
@@ -230,12 +251,14 @@ function eq(a, b, msg) { assert.deepStrictEqual(a, b, msg + ` (got ${JSON.string
     await pv.goto(`${base}/index.html`);
     ok(await pv.locator('#preview-bar').isVisible(), 'Opened on its own, the module shows the Preview mode bar');
     eq(await pv.evaluate(() => window.Tracker.mode), 'preview', 'Tracker is in preview mode');
+    ok(await pv.locator('#footer-text a[href="manager.html"]').isVisible(), 'The preview footer links the guide for managers');
+    await pv.click('#intro-start');
     for (let i = 0; i < 3; i++) await pv.click('#story-next');
     await pv.reload();
     eq((await pv.locator('#story-count').textContent()).trim(), 'Scene 4 of 5', 'Preview remembers the place after a reload');
     ok(await pv.locator('#resume-note').isVisible(), 'Preview shows the welcome-back note');
     await Promise.all([pv.waitForEvent('load'), pv.click('#preview-reset')]);
-    eq((await pv.locator('#story-count').textContent()).trim(), 'Scene 1 of 5', 'Start over clears the preview bookmark');
+    ok(await pv.locator('#sec-intro').isVisible(), 'Start over clears the preview bookmark and shows the opening screen');
     eq(pageErrors, [], 'No JavaScript errors in preview mode');
 
     console.log(`\nAll ${passed} SCORM checks passed.`);

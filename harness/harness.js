@@ -9,12 +9,32 @@
    (read-only and write-only elements, vocabularies, data types, string
    limits, call order) and logs anything that breaks them as an error.
    The automated test reads window.harness.log and fails on any error.
+
+   Quirk modes (?quirk=... or the menu) imitate real LMS behaviour:
+     slow-commit  LMSCommit blocks for 750 ms, like an LMS that saves
+                  with a synchronous request
+     popup        the module opens in a popup window; the API is found
+                  through window.opener
+     frameset     the module sits inside an old-style frameset, two
+                  windows below the API
+     suspend255   cmi.suspend_data is silently cut to 255 characters
    ===================================================================== */
 (function () {
   'use strict';
 
   var RECORD_KEY = 'spot-the-phish:harness-record:v1';
   var MODULE_URL = '../index.html';
+  var QUIRKS = {
+    '': 'None: a well-behaved LMS',
+    'slow-commit': 'Slow to commit: each LMSCommit blocks for 750 ms',
+    'popup': 'Popup: the module opens in a new window',
+    'frameset': 'Frameset: the module sits inside an old-style frameset',
+    'suspend255': 'Short suspend_data: cut to 255 characters'
+  };
+  var quirk = new URLSearchParams(location.search).get('quirk') || '';
+  if (!(quirk in QUIRKS)) quirk = '';
+  var SLOW_COMMIT_MS = 750;
+  var popupWin = null;
 
   var ERRORS = {
     '0': 'No error', '101': 'General exception', '201': 'Invalid argument error', '202': 'Element cannot have children',
@@ -224,7 +244,10 @@
       case 'cmi.core.score.max': record.score.max = value; break;
       case 'cmi.core.exit': session.exit = value; break;
       case 'cmi.core.session_time': session.session_time = value; break;
-      case 'cmi.suspend_data': record.suspend_data = value; break;
+      case 'cmi.suspend_data':
+        // Quirk: some LMSs store suspend_data in a 255-character column and drop the rest without an error
+        if (quirk === 'suspend255' && value.length > 255) { record.suspend_data = value.slice(0, 255); return { code: '0', truncated: true }; }
+        record.suspend_data = value; break;
       case 'cmi.comments': record.comments = value; break;
     }
     return { code: '0' };
@@ -278,14 +301,21 @@
       var r = setValue(String(key), String(value));
       session.lastError = r.code;
       addLog('LMSSetValue', [key, value], r.code === '0' ? 'true' : 'false', r.code, r.note);
+      if (r.truncated) note('Quirk: suspend_data was ' + value.length + ' characters and was cut to 255');
       return r.code === '0' ? 'true' : 'false';
     },
     LMSCommit: function (arg) {
       if (arg !== '') { session.lastError = '201'; addLog('LMSCommit', [arg], 'false', '201', 'The argument must be an empty string'); return 'false'; }
       if (!checkStarted('LMSCommit', [arg])) return 'false';
       session.lastError = '0';
+      if (quirk === 'slow-commit') {
+        // Quirk: a synchronous save. The module's page is frozen until this returns.
+        var until = Date.now() + SLOW_COMMIT_MS;
+        while (Date.now() < until) { /* busy wait */ }
+        session.blockedMs = (session.blockedMs || 0) + SLOW_COMMIT_MS;
+      }
       saveRecord();
-      addLog('LMSCommit', [arg], 'true');
+      addLog('LMSCommit', [arg], 'true', '0', quirk === 'slow-commit' ? 'took ' + SLOW_COMMIT_MS + ' ms' : '');
       return 'true';
     },
     LMSGetLastError: function () { return session ? session.lastError : '301'; },
@@ -297,28 +327,58 @@
   var stateText = document.getElementById('state');
   function setState(t) { stateText.textContent = t; }
 
+  var stage = document.getElementById('stage-note');
   function launch() {
     if (session && session.initialized && !session.finished) return;
     session = newSession();
-    note('Launch ' + (record.launches + 1) + ': cmi.core.entry is "' + record.entry + '"');
-    frame.src = MODULE_URL + '?launch=' + Date.now();
+    note('Launch ' + (record.launches + 1) + ': cmi.core.entry is "' + record.entry + '"' + (quirk ? ' (quirk: ' + quirk + ')' : ''));
+    var url = MODULE_URL + '?launch=' + Date.now();
+    if (quirk === 'popup') {
+      frame.src = 'about:blank';
+      frame.hidden = true;
+      stage.hidden = false;
+      popupWin = window.open(url, 'stp-module', 'width=1100,height=820');
+      if (!popupWin) { note('Error: the browser blocked the popup. Allow popups for this page and launch again.', true); return; }
+      watchPopup();
+    } else {
+      frame.hidden = false;
+      stage.hidden = true;
+      frame.src = quirk === 'frameset' ? 'frameset.html?launch=' + Date.now() : url;
+    }
     setState('Module running.');
     btnLaunch.disabled = true;
     btnExit.disabled = false;
   }
-  function exit() {
-    var wasRunning = session && session.initialized && !session.finished;
-    frame.src = 'about:blank';
+  function afterClose(wasRunning) {
+    if (wasRunning && !session.finished) {
+      note('Error: the module was closed without calling LMSFinish', true);
+      setState('Module closed without LMSFinish. Data since the last LMSCommit would be lost in a real LMS.');
+    } else setState('Module closed.');
     btnLaunch.disabled = false;
     btnExit.disabled = true;
+    window.harness.exited++;
+  }
+  // A learner can close the popup themselves: notice when they do
+  function watchPopup() {
+    var w = popupWin;
+    var timer = setInterval(function () {
+      if (!w.closed) return;
+      clearInterval(timer);
+      if (popupWin === w) { popupWin = null; afterClose(true); }
+    }, 100);
+  }
+  function exit() {
+    var wasRunning = session && session.initialized && !session.finished;
+    if (quirk === 'popup') {
+      if (popupWin && !popupWin.closed) popupWin.close(); // watchPopup reports the close
+      else afterClose(wasRunning);
+      return;
+    }
+    frame.src = 'about:blank';
     // The module's pagehide handler runs before about:blank finishes loading, so check once it has
     frame.addEventListener('load', function check() {
       frame.removeEventListener('load', check);
-      if (wasRunning && !session.finished) {
-        note('Error: the module was closed without calling LMSFinish', true);
-        setState('Module closed without LMSFinish. Data since the last LMSCommit would be lost in a real LMS.');
-      } else if (!wasRunning) setState('Module closed.');
-      window.harness.exited++;
+      afterClose(wasRunning);
     });
   }
   function reset() {
@@ -363,7 +423,7 @@
       ['cmi.core.total_time', record.total_time],
       ['cmi.student_data.mastery_score', masteryScore],
       ['cmi.interactions._count', String(record.interactions.length + (session ? session.interactions.length : 0))],
-      ['cmi.suspend_data (' + record.suspend_data.length + ' of 4096)', record.suspend_data],
+      ['cmi.suspend_data (' + record.suspend_data.length + ' of ' + (quirk === 'suspend255' ? '255' : '4096') + ')', record.suspend_data],
       ['Launches', String(record.launches)]
     ];
     document.getElementById('model').innerHTML = rows.map(function (r) {
@@ -386,9 +446,28 @@
     get session() { return session; },
     launch: launch, exit: exit, reset: reset,
     errors: function () { return log.filter(function (e) { return e.err !== '0'; }); },
+    quirk: quirk,
+    get popup() { return popupWin; },
+    /* Tests only: replace the stored learner record before a launch */
+    setRecord: function (patch) { Object.keys(patch).forEach(function (k) { record[k] = patch[k]; }); saveRecord(); scheduleRender(); },
     ready: null,
     exited: 0
   };
+
+  /* Quirk menu */
+  var sel = document.getElementById('quirk');
+  Object.keys(QUIRKS).forEach(function (k) {
+    var o = document.createElement('option');
+    o.value = k; o.textContent = QUIRKS[k]; if (k === quirk) o.selected = true;
+    sel.appendChild(o);
+  });
+  sel.addEventListener('change', function () {
+    var params = new URLSearchParams(location.search);
+    if (sel.value) params.set('quirk', sel.value); else params.delete('quirk');
+    params.set('autolaunch', '0');
+    location.search = params.toString(); // The learner record is kept, so a quirk can be tried mid-way
+  });
+  if (quirk) note('Quirk mode: ' + QUIRKS[quirk]);
 
   renderModel();
   window.harness.ready = readManifest().then(function () {

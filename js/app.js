@@ -1,10 +1,10 @@
 /* =====================================================================
    Spot the Phish · Module behaviour
    ---------------------------------------------------------------------
-   Four parts, unlocked in order. Everything the learner has done lives
-   in one small state object that is saved as cmi.suspend_data (LMS) or
-   in localStorage (preview), so leaving and coming back lands in the
-   same place.
+   An opening screen, then four parts, unlocked in order. Everything the
+   learner has done lives in one small state object, saved as a short
+   string in cmi.suspend_data (LMS) or localStorage (preview), so leaving
+   and coming back lands in the same place.
    ===================================================================== */
 (function () {
   'use strict';
@@ -22,7 +22,8 @@
   /* ---------- State ---------- */
   function freshState() {
     return {
-      v: 1,
+      v: 2,
+      in: 0,                          // 1 once the learner has left the opening screen
       sec: 0,                         // Current part (0-3)
       max: 0,                         // Furthest part unlocked
       st: 0,                          // Story scene
@@ -38,24 +39,77 @@
       done: 0                         // 1 once the learner pressed Finish
     };
   }
-  function validState(s) {
-    return s && s.v === 1 && typeof s.sec === 'number' && typeof s.em === 'string' && s.em.length === EMAIL_COUNT &&
-      typeof s.q === 'string' && s.q.length === Q_COUNT;
+
+  /* ---------- Bookmark: the state as a short string ----------
+     Format "2" then fields joined by "~", about 50 characters at most:
+       2~in~sec~max~st~tl~em~op~cur~q~qi~qr~att~sc~done
+     em uses r/s/-, op is a 2-digit hex bitmask, q uses 0-3/-, cur and sc
+     use x for "none". Short enough for an LMS that keeps only 255
+     characters of cmi.suspend_data. */
+  function encode(s) {
+    var op = 0;
+    for (var i = 0; i < EMAIL_COUNT; i++) if (s.op.charAt(i) === '1') op |= (1 << i);
+    return ['2', s.in, s.sec, s.max, s.st, s.tl, s.em.replace(/\./g, '-'), ('0' + op.toString(16)).slice(-2),
+      s.cur < 0 ? 'x' : s.cur, s.q.replace(/\./g, '-'), s.qi, s.qr, s.att.toString(36), s.sc < 0 ? 'x' : s.sc, s.done].join('~');
+  }
+  var BOOKMARK = new RegExp('^2~([01])~([0-3])~([0-3])~([0-4])~([0-4])~([rs-]{' + EMAIL_COUNT + '})~([0-9a-f]{2})~(x|[0-' + (EMAIL_COUNT - 1) + '])~([0-3-]{' + Q_COUNT + '})~([0-' + (Q_COUNT - 1) + '])~([01])~([0-9a-z]{1,4})~(x|100|[1-9]?[0-9])~([01])$');
+  function decode(str) {
+    if (!str) return null;
+    var m = BOOKMARK.exec(str);
+    if (m) {
+      var op = parseInt(m[7], 16), ops = '';
+      for (var i = 0; i < EMAIL_COUNT; i++) ops += (op & (1 << i)) ? '1' : '0';
+      var s = {
+        v: 2, in: +m[1], sec: +m[2], max: +m[3], st: +m[4], tl: +m[5], em: m[6].replace(/-/g, '.'), op: ops,
+        cur: m[8] === 'x' ? -1 : +m[8], q: m[9].replace(/-/g, '.'), qi: +m[10], qr: +m[11], att: Math.max(1, parseInt(m[12], 36)),
+        sc: m[13] === 'x' ? -1 : +m[13], done: +m[14]
+      };
+      return s.sec <= s.max ? s : null;
+    }
+    // Milestone 1 saved JSON: carry those learners over
+    try {
+      var j = JSON.parse(str);
+      if (j && j.v === 1 && typeof j.em === 'string' && j.em.length === EMAIL_COUNT && typeof j.q === 'string' && j.q.length === Q_COUNT) {
+        var f = freshState();
+        Object.keys(f).forEach(function (k) { if (k !== 'v' && typeof j[k] === typeof f[k]) f[k] = j[k]; });
+        f.in = 1;
+        return f;
+      }
+    } catch (e) { /* Not JSON: fall through */ }
+    return null;
+  }
+  /* If the bookmark is lost or damaged (an LMS that mangles suspend_data),
+     lesson_location still says which part the learner reached. */
+  function fromLocation(loc) {
+    var m = /^(story|tells|inbox|check)/.exec(loc || '');
+    if (!m) return null;
+    var f = freshState();
+    f.in = 1;
+    f.sec = f.max = ['story', 'tells', 'inbox', 'check'].indexOf(m[1]);
+    // Inbox answers and check answers can't be rebuilt from a location, so start those parts afresh
+    if (f.sec === 3) { f.sec = f.max = 2; }
+    var n = /-(\d)$/.exec(loc);
+    if (n && f.sec === 0) f.st = Math.min(SCENES, +n[1]) - 1;
+    if (n && f.sec === 1) f.tl = Math.min(TELL_COUNT, +n[1]) - 1;
+    return f;
   }
 
   var state = freshState();
   var boot = T.init();
   var resumed = false;
-  if (validState(boot.state)) { state = boot.state; resumed = true; }
-  if (typeof state.op !== 'string' || state.op.length !== EMAIL_COUNT) state.op = repeat('0', EMAIL_COUNT);
+  var restored = decode(boot.state) || fromLocation(boot.location);
+  if (restored) { state = restored; resumed = true; }
 
   function bookmark() {
+    if (!state.in) return 'start';
     if (state.sec === 0) return 'story-' + (state.st + 1);
     if (state.sec === 1) return 'tells-' + (state.tl + 1);
     if (state.sec === 2) return 'inbox' + (state.cur >= 0 ? '-' + C.EMAILS[state.cur].id : '');
     return state.qr ? 'check-result' : 'check-' + (state.qi + 1);
   }
-  function save() { T.save(state, bookmark()); }
+  /* Routine saves are batched; pass true at milestones to commit straight away */
+  function save(urgent) { T.save(encode(state), bookmark(), { urgent: !!urgent }); renderProgressBar(); }
+  window.STP = { encode: encode, decode: decode, fromLocation: fromLocation }; // For tests
 
   /* ---------- Navigation between parts ---------- */
   var stepButtons = $$('.stp-step');
@@ -72,7 +126,7 @@
       var locked = i > state.max;
       var done = partDone(i);
       b.disabled = locked;
-      if (i === state.sec) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current');
+      if (state.in && i === state.sec) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current');
       b.classList.toggle('is-done', done && !locked);
       b.classList.toggle('is-locked', locked);
       var num = b.querySelector('.stp-step__num');
@@ -82,6 +136,8 @@
   }
 
   function showSection(i, opts) {
+    state.in = 1;
+    $('sec-intro').hidden = true;
     state.sec = i;
     if (i > state.max) state.max = i;
     sections.forEach(function (s, n) { s.hidden = n !== i; });
@@ -90,16 +146,54 @@
     if (i === 1) showTell(state.tl, { focus: false });
     if (i === 2) renderInbox();
     if (i === 3) renderCheck();
-    save();
+    save(true);
     if (!opts || opts.focus !== false) {
       window.scrollTo(0, 0);
       var h = sections[i].querySelector('.stp-focus-target');
+      if (h && !h.offsetParent) h = $('result-title'); // On the result screen the part heading is hidden
       if (h) h.focus({ preventScroll: true });
     }
   }
   stepButtons.forEach(function (b, i) {
     b.addEventListener('click', function () { if (i <= state.max) { hideResume(); showSection(i); } });
   });
+
+  /* ---------- Progress across the 4 parts ---------- */
+  var PART_MINUTES = [2, 2, 4, 2];
+  function partFraction(i) {
+    if (i < 3 && state.max > i) return 1;
+    if (i > state.max) return 0;
+    if (i === 0) return state.in ? state.st / SCENES : 0;
+    if (i === 1) return state.tl / TELL_COUNT;
+    if (i === 2) return answeredCount() / EMAIL_COUNT;
+    if (state.sc >= T.passMark) return 1;
+    return state.q.replace(/\./g, '').length / (Q_COUNT + 1);
+  }
+  function renderProgressBar() {
+    var total = 0, left = 0;
+    $$('.stp-meter__fill').forEach(function (f, i) {
+      var frac = partFraction(i);
+      f.style.width = Math.round(frac * 100) + '%';
+      total += frac / 4;
+      left += (1 - frac) * PART_MINUTES[i];
+    });
+    var pct = Math.round(total * 100);
+    var mins = Math.round(left);
+    var text = pct + '% complete' + (pct >= 100 ? '' : ' · about ' + Math.max(1, mins) + (mins > 1 ? ' minutes' : ' minute') + ' left');
+    var bar = $('meter-bar');
+    bar.setAttribute('aria-valuenow', String(pct));
+    bar.setAttribute('aria-valuetext', text);
+    $('meter-text').textContent = text;
+  }
+
+  /* ---------- Opening screen ---------- */
+  function showIntro() {
+    sections.forEach(function (s) { s.hidden = true; });
+    $('sec-intro').hidden = false;
+    renderSteps();
+    renderProgressBar();
+  }
+  $('intro-start').addEventListener('click', function () { showSection(0); });
 
   /* Move focus without letting the browser scroll the heading to the top:
      bring the top of the whole block (illustration included) into view instead. */
@@ -437,7 +531,7 @@
 
   function renderCheck() {
     if (state.qr) { quiz.hidden = true; renderResult(); }
-    else { result.hidden = true; quiz.hidden = false; renderQuestion(); }
+    else { result.hidden = true; quiz.hidden = false; $('check-head').hidden = false; renderQuestion(); }
   }
 
   function renderQuestion() {
@@ -511,7 +605,7 @@
     state.sc = s.pct;
     state.qr = 1;
     T.reportScore(s.pct);
-    save();
+    save(true);
     renderSteps();
     quiz.hidden = true;
     renderResult();
@@ -519,33 +613,54 @@
     $('result-title').focus({ preventScroll: true });
   }
 
+  var PRINT_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9V3.5h10V9M7 17H4.5V9h15v8H17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M7 14h10v6.5H7z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>';
+
+  /* The summary card: on screen and on its own when printed */
+  function cardHTML() {
+    return '<section class="stp-card-print" aria-labelledby="card-title">' +
+      '<div class="stp-card-print__head"><span class="tl-label">Keep this handy</span>' +
+      '<h3 class="stp-card-print__title" id="card-title">What to do when you spot one</h3></div>' +
+      '<div class="stp-card-print__cols">' +
+        '<div><h4 class="stp-card-print__h">Check the 5 tells</h4><ol class="stp-card-print__list">' +
+          '<li><b>Sender:</b> read the address, not the name.</li>' +
+          '<li><b>Urgency:</b> pressure means slow down.</li>' +
+          '<li><b>Links:</b> hover, or press and hold, and read the domain from the right.</li>' +
+          '<li><b>Attachments:</b> were you expecting it?</li>' +
+          '<li><b>Requests:</b> logins, codes, payments and bank changes get checked by phone.</li>' +
+        '</ol></div>' +
+        '<div><h4 class="stp-card-print__h">If something looks wrong</h4><ol class="stp-card-print__list">' +
+          '<li>Don’t click links, open attachments or reply.</li>' +
+          '<li>Press <b>Report</b> in your mail app, or forward the email to your security team.</li>' +
+          '<li>Checking a request? Call back on a number you already know, not one in the email.</li>' +
+          '<li>Already clicked or typed your password? Report it straight away and change your password with IT. Nobody will blame you for reporting.</li>' +
+        '</ol></div>' +
+      '</div>' +
+      '<p class="stp-card-print__foot">Spot the Phish · Tideline Learning Studio</p>' +
+      '<button type="button" class="tl-btn tl-btn--secondary stp-card-print__btn" id="print-btn">' + PRINT_ICON + 'Print this card</button>' +
+      '</section>';
+  }
+
   function renderResult() {
     var s = scoreOf(state.q);
     var passed = s.pct >= T.passMark;
     var lms = T.mode === 'lms';
-    var html = '<div class="tl-card tl-card--accent stp-result__card">' +
-      '<span class="tl-label">' + (passed ? 'Passed' : 'Not passed yet') + '</span>' +
-      '<h2 class="tl-h3 stp-result__title" id="result-title" tabindex="-1">' + (passed ? 'You passed the check' : 'Not quite there yet') + '</h2>' +
-      '<p class="stp-result__score"><span class="stp-result__pct">' + s.pct + '%</span> <span class="stp-result__of">' + s.right + ' of ' + Q_COUNT + ' correct. The pass mark is ' + T.passMark + '%.</span></p>';
-    if (passed) {
-      html += '<p>' + (s.right === Q_COUNT ? 'Every answer right. ' : '') + 'You know where to look and what to do when something feels off. ' +
-        (lms ? 'Your result has been sent to your learning system.' : 'This is a preview, so your result hasn’t been recorded anywhere.') + '</p>';
-    } else {
-      html += '<p>Look back at the 5 tells, then try the check again. Your new answers will replace this score.' +
-        (lms ? ' Your learning system has this result for now.' : '') + '</p>';
-    }
-    html += '<h3 class="stp-result__h">Your answers</h3><ol class="stp-result__list">' + C.QUIZ.map(function (q, i) {
-      var ok = state.q.charAt(i) === String(q.correct);
-      return '<li><span class="stp-result__mark ' + (ok ? 'is-correct' : 'is-incorrect') + '">' + (ok ? 'Correct' : 'Not quite') + '</span> ' + q.question + '</li>';
-    }).join('') + '</ol>';
-    html += '<div class="stp-recap"><h3 class="stp-result__h">Your 5-second check</h3><ol class="stp-recap__list">' +
-      '<li><b>Sender:</b> read the address, not the name.</li>' +
-      '<li><b>Urgency:</b> pressure means slow down.</li>' +
-      '<li><b>Links:</b> hover, or press and hold, and read the domain from the right.</li>' +
-      '<li><b>Attachments:</b> were you expecting it?</li>' +
-      '<li><b>Requests:</b> logins, codes, payments and bank changes get checked by phone.</li>' +
-      '</ol><p class="tl-small">Clicked something already? Report it straight away. Nobody will blame you for reporting.</p></div>';
-    html += '<div class="tl-btn-group stp-result__actions">';
+    var html = '<div class="stp-finish">' +
+      '<div class="stp-finish__head">' +
+        '<span class="tl-label">' + (passed ? 'Module complete' : 'Not passed yet') + '</span>' +
+        '<h2 class="tl-h2 stp-result__title" id="result-title" tabindex="-1">' + (passed ? 'You’ve finished Spot the Phish' : 'Not quite there yet') + '</h2>' +
+      '</div>' +
+      '<div class="stp-score">' +
+        '<p class="stp-score__pct"><span class="stp-vh">Your score: </span>' + s.pct + '%</p>' +
+        '<dl class="stp-score__facts">' +
+          '<div><dt>Result</dt><dd><span class="stp-result__mark ' + (passed ? 'is-correct' : 'is-incorrect') + '">' + (passed ? 'Passed' : 'Not passed') + '</span></dd></div>' +
+          '<div><dt>Correct answers</dt><dd>' + s.right + ' of ' + Q_COUNT + '</dd></div>' +
+          '<div><dt>Pass mark</dt><dd>' + T.passMark + '%</dd></div>' +
+        '</dl>' +
+        '<p class="stp-score__note">' + (passed
+          ? (s.right === Q_COUNT ? 'Every answer right. ' : '') + 'You know where to look and what to do when something feels off. ' +
+            (lms ? 'Your result has been sent to your learning system.' : 'This is a preview, so your result hasn’t been recorded anywhere.')
+          : 'Look back at the 5 tells, then try the check again. Your new answers will replace this score.' + (lms ? ' Your learning system has this result for now.' : '')) + '</p>' +
+        '<div class="tl-btn-group stp-result__actions">';
     if (passed) {
       if (state.done) html += '<p class="stp-result__done" id="done-note">You’ve finished the module. You can close this window.</p>';
       else if (lms) html += '<button type="button" class="tl-btn tl-btn--primary" id="finish-btn">Finish the module</button>';
@@ -555,14 +670,22 @@
         '<button type="button" class="tl-btn tl-btn--secondary" id="review-btn">Review the 5 tells</button>';
     }
     html += '</div></div>';
+    html += cardHTML();
+    html += '<details class="stp-answers"><summary class="stp-answers__summary">Review your answers</summary><ol class="stp-result__list">' + C.QUIZ.map(function (q, i) {
+      var ok = state.q.charAt(i) === String(q.correct);
+      return '<li><span class="stp-result__mark ' + (ok ? 'is-correct' : 'is-incorrect') + '">' + (ok ? 'Correct' : 'Not quite') + '</span> ' + q.question + '</li>';
+    }).join('') + '</ol></details>';
+    html += '</div>';
     result.innerHTML = html;
     result.hidden = false;
     $('check-lead').hidden = true;
+    $('check-head').hidden = true;
     var b;
     if ((b = $('finish-btn'))) b.addEventListener('click', finishModule);
     if ((b = $('restart-btn'))) b.addEventListener('click', restartPreview);
     if ((b = $('retake-btn'))) b.addEventListener('click', retake);
     if ((b = $('review-btn'))) b.addEventListener('click', function () { state.tl = 0; showSection(1); });
+    $('print-btn').addEventListener('click', function () { window.print(); });
   }
 
   function retake() {
@@ -571,6 +694,7 @@
     state.qi = 0;
     state.qr = 0;
     $('check-lead').hidden = false;
+    $('check-head').hidden = false;
     result.hidden = true;
     quiz.hidden = false;
     save();
@@ -580,7 +704,7 @@
 
   function finishModule() {
     state.done = 1;
-    save();
+    save(true);
     T.markComplete();
     T.finish();
     renderResult();
@@ -606,6 +730,17 @@
       $('preview-reset').hidden = true;
     }
     $('preview-reset').addEventListener('click', restartPreview);
+    // The managers' guide is for the public preview only. It isn't in the LMS package,
+    // so only link it when it's really there (not in an unzipped package opened on its own).
+    if (!T.apiFound && /^https?:$/.test(location.protocol) && window.fetch) {
+      fetch('manager.html', { method: 'HEAD' }).then(function (r) {
+        if (!r.ok) return;
+        var p = document.createElement('p');
+        p.className = 'tl-small stp-footer__link';
+        p.innerHTML = 'Rolling this out to a team? Read the <a href="manager.html">guide for managers</a>.';
+        $('footer-text').appendChild(p);
+      }).catch(function () { /* No guide: no link */ });
+    }
   }
 
   function hideResume() { $('resume-note').hidden = true; }
@@ -616,7 +751,7 @@
     if (state.qr) return 'your check result';
     return 'question ' + (state.qi + 1) + ' of the check';
   }
-  if (resumed && !(state.sec === 0 && state.st === 0 && state.max === 0)) {
+  if (resumed && state.in && !(state.sec === 0 && state.st === 0 && state.max === 0)) {
     var first = (T.learnerName.split(',')[1] || '').trim().split(/\s+/)[0];
     $('resume-text').textContent = 'Welcome back' + (first ? ', ' + first : '') + '. We’ve brought you back to ' + placeName() + '.';
     $('resume-note').hidden = false;
@@ -624,11 +759,19 @@
 
   function leave() {
     if (T.finished || restarting) return;
-    T.save(state, bookmark(), { commit: false });
+    T.save(encode(state), bookmark(), { commit: false });
     T.finish();
   }
   window.addEventListener('pagehide', leave);
   window.addEventListener('beforeunload', leave);
+  // Phones can discard a hidden tab without any unload event: commit whatever is waiting
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState === 'hidden' && !T.finished && !restarting) {
+      T.save(encode(state), bookmark(), { commit: false });
+      T.flush();
+    }
+  });
 
-  showSection(Math.min(state.sec, state.max), { focus: false });
+  if (state.in) showSection(Math.min(state.sec, state.max), { focus: false });
+  else showIntro();
 })();

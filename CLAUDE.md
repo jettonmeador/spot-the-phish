@@ -80,13 +80,17 @@ A 10-minute phishing awareness module, packaged as SCORM 1.2. Milestone 1 of 3.
 - **Fictional only:** Harborview Credit Union and everyone in it are made up. Every address uses a reserved domain: `.example`, `.test` or `example.com`. Harborview's own domain is `harborview.example`. Never use a real brand or a real domain.
 - **SCORM:** the module talks only to `Tracker` (`js/scorm.js`), never to `window.API` directly. Pass mark 80% (5 of 6) lives in `scripts/build.cjs` (manifest) and `js/scorm.js` (fallback); the LMS's `cmi.student_data.mastery_score` wins if it sends one.
 - **Content** (emails, quiz) is in `js/content.js`. Story scenes and the 5 tells are in `index.html`.
+- **Bookmark:** `cmi.suspend_data` is the compact `2~…` string in `js/app.js` (`encode`/`decode`). Keep it under 255 characters: some LMSs cut it there. If you add state, add a field and bump the version, and keep reading older versions.
+- **Save strategy:** `Tracker.save` sends only changed values and commits at milestones (`urgent`), batching the rest. Don't add an `LMSCommit` per click.
+- **Not in the zip:** `manager.html`, `manager.css`, `harness/`, `vendor/` (scorm-again, testing only), `tests/`. The zip's contents are the `CONTENT` list in `scripts/build.cjs`. `manager.html` is linked from the preview footer only, never inside an LMS.
+- **Project styles** also include `manager.css` (the manager guide), tokens only.
 - **Before saving to main**, run all of these and fix every failure:
 
 ```bash
 npm install            # once: axe-core and Playwright
 npm run build          # imsmanifest.xml + dist/spot-the-phish-scorm12.zip (schema-validated)
-npm run check          # the Tideline brand check on the module and the harness
-npm test               # SCORM end-to-end through the harness, then accessibility in every state
+npm run check          # the Tideline brand check on the module, manager guide and harness pages
+npm test               # SCORM end-to-end, scorm-again, quirk modes, then accessibility in every state
 ```
 
 Then look at the laptop and phone screenshots yourself (`node scripts/check.cjs index.html --shots shots/`).

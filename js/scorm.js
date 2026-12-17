@@ -11,13 +11,23 @@
      localStorage so the bookmark still works.
 
    The rest of the module only talks to Tracker, never to window.API.
+
+   Built to survive messy LMSs:
+   - Bookmark is a short string (under 60 characters), so an LMS that
+     cuts cmi.suspend_data at 255 characters still resumes correctly.
+   - Values are only sent when they change, and LMSCommit runs right
+     away only at milestones (a new part, a score, leaving). Everything
+     else is committed in one batch after a quiet spell, so an LMS that
+     is slow to commit doesn't make every click wait.
+   - Every API call is guarded: an LMS that throws can't stop the module.
    ===================================================================== */
 (function (global) {
   'use strict';
 
   var PASS_MARK = 80;              // Matches adlcp:masteryscore in imsmanifest.xml
-  var SUSPEND_LIMIT = 4096;        // SCORM 1.2 cmi.suspend_data maximum
-  var PREVIEW_KEY = 'spot-the-phish:preview:v1';
+  var SUSPEND_LIMIT = 255;         // SCORM 1.2 allows 4096, but some LMSs keep only 255. Stay under the smaller.
+  var COMMIT_DELAY = 20000;        // Batch routine saves: commit 20 seconds after the last change
+  var PREVIEW_KEY = 'spot-the-phish:preview:v2';
 
   /* ---------- Find the API (SCORM 1.2 RTE, section 3.3.6.1) ---------- */
   function scanForAPI(win) {
@@ -62,6 +72,10 @@
     interactionCount: 0,
     lastError: null,
     apiFound: false,
+    sent: {},                      // Last value sent per key, so unchanged values aren't sent again
+    dirty: false,                  // Values set since the last LMSCommit
+    commitTimer: null,
+    commits: 0,
 
     /* Start a session. Returns { state, location } saved last time, or nulls. */
     init: function () {
@@ -69,7 +83,8 @@
       this.started = Date.now();
       if (api) {
         this.apiFound = true;
-        var ok = String(api.LMSInitialize('')) === 'true';
+        var ok = false;
+        try { ok = String(api.LMSInitialize('')) === 'true'; } catch (e) { ok = false; }
         if (ok) {
           this.api = api;
           this.mode = 'lms';
@@ -98,10 +113,10 @@
       this.commit();
 
       var raw = this.get('cmi.suspend_data');
-      var state = null;
-      if (raw) { try { state = JSON.parse(raw); } catch (e) { state = null; } }
+      this.sent['cmi.suspend_data'] = raw;
+      this.sent['cmi.core.lesson_location'] = this.get('cmi.core.lesson_location');
       return {
-        state: state,
+        state: raw || null,
         location: this.get('cmi.core.lesson_location') || null,
         status: status
       };
@@ -110,6 +125,7 @@
     initPreview: function () {
       var saved = null;
       try { saved = JSON.parse(global.localStorage.getItem(PREVIEW_KEY) || 'null'); } catch (e) { saved = null; }
+      if (saved && typeof saved.state !== 'string') saved = null;
       if (saved) this.entry = 'resume';
       return { state: saved ? saved.state : null, location: saved ? saved.location : null, status: saved ? saved.status : null };
     },
@@ -117,18 +133,44 @@
     /* ---------- Low-level LMS calls ---------- */
     get: function (key) {
       if (this.mode !== 'lms' || this.finished) return '';
-      var v = this.api.LMSGetValue(key);
-      return v == null ? '' : String(v);
+      try {
+        var v = this.api.LMSGetValue(key);
+        return v == null ? '' : String(v);
+      } catch (e) { this.lastError = key + ': ' + e.message; return ''; }
     },
     set: function (key, value) {
       if (this.mode !== 'lms' || this.finished) return true; // Nothing may be sent after LMSFinish
-      var ok = String(this.api.LMSSetValue(key, String(value))) === 'true';
-      if (!ok) this.lastError = key + ': ' + this.errorText();
-      return ok;
+      value = String(value);
+      try {
+        var ok = String(this.api.LMSSetValue(key, value)) === 'true';
+        if (!ok) this.lastError = key + ': ' + this.errorText();
+        else { this.sent[key] = value; this.dirty = true; }
+        return ok;
+      } catch (e) { this.lastError = key + ': ' + e.message; return false; }
+    },
+    /* Set only if the value differs from what the LMS already has */
+    setChanged: function (key, value) {
+      if (this.sent[key] === String(value)) return true;
+      return this.set(key, value);
     },
     commit: function () {
       if (this.mode !== 'lms' || this.finished) return true;
-      return String(this.api.LMSCommit('')) === 'true';
+      clearTimeout(this.commitTimer);
+      this.commitTimer = null;
+      this.dirty = false;
+      this.commits++;
+      try { return String(this.api.LMSCommit('')) === 'true'; }
+      catch (e) { this.lastError = 'LMSCommit: ' + e.message; return false; }
+    },
+    /* Commit later, in one batch, unless something urgent commits first */
+    commitSoon: function () {
+      if (this.mode !== 'lms' || this.finished || this.commitTimer) return;
+      var self = this;
+      this.commitTimer = setTimeout(function () { self.commitTimer = null; if (self.dirty) self.commit(); }, COMMIT_DELAY);
+    },
+    /* Commit now if anything is waiting (the page is being hidden or closed) */
+    flush: function () {
+      if (this.dirty) this.commit();
     },
     errorText: function () {
       try {
@@ -138,22 +180,23 @@
     },
 
     /* ---------- What the module calls ---------- */
-    /* Save the bookmark: where the learner is and what they've done. */
-    save: function (state, location, opts) {
-      var json = JSON.stringify(state);
-      if (json.length > SUSPEND_LIMIT) {
-        // Should never happen (state is about 300 characters), but never send more than SCORM 1.2 allows
-        json = JSON.stringify({ v: state.v, sec: state.sec });
-      }
+    /* Save the bookmark: where the learner is (location) and what they've
+       done (bookmark, a short string the module builds). opts.urgent
+       commits now; otherwise the commit is batched. */
+    save: function (bookmark, location, opts) {
+      opts = opts || {};
+      if (bookmark.length > SUSPEND_LIMIT) bookmark = bookmark.slice(0, SUSPEND_LIMIT); // Never happens: about 50 characters
       if (this.mode === 'lms') {
-        this.set('cmi.core.lesson_location', location);
-        this.set('cmi.suspend_data', json);
-        if (!opts || opts.commit !== false) this.commit();
+        this.setChanged('cmi.core.lesson_location', location);
+        this.setChanged('cmi.suspend_data', bookmark);
+        if (opts.commit === false) return;
+        if (opts.urgent) { if (this.dirty) this.commit(); }
+        else if (this.dirty) this.commitSoon();
       } else {
         try {
           var prev = JSON.parse(global.localStorage.getItem(PREVIEW_KEY) || 'null');
           global.localStorage.setItem(PREVIEW_KEY, JSON.stringify({
-            state: state, location: location, status: prev && prev.status ? prev.status : 'incomplete'
+            state: bookmark, location: location, status: prev && prev.status ? prev.status : 'incomplete'
           }));
         } catch (e) { /* Private browsing: no bookmark, the module still works */ }
       }
@@ -178,8 +221,8 @@
     reportScore: function (score) {
       var status = score >= this.passMark ? 'passed' : 'failed';
       if (this.mode === 'lms') {
-        this.set('cmi.core.score.raw', String(score));
-        this.set('cmi.core.lesson_status', status);
+        this.setChanged('cmi.core.score.raw', String(score));
+        this.setChanged('cmi.core.lesson_status', status);
         this.commit();
       } else {
         try {
@@ -206,7 +249,7 @@
       this.set('cmi.core.session_time', timespan(Date.now() - this.started));
       this.commit();
       this.finished = true; // From here on, set and commit send nothing
-      this.api.LMSFinish('');
+      try { this.api.LMSFinish(''); } catch (e) { this.lastError = 'LMSFinish: ' + e.message; }
     },
 
     /* Preview only: forget the saved place. */

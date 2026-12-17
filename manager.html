@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Guide for managers · Spot the Phish</title>
+  <meta name="description" content="How to assign Spot the Phish, what your LMS records, how to read the results, and a 5-minute team huddle script.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="fonts.css">
+  <link rel="stylesheet" href="tokens.css">
+  <link rel="stylesheet" href="components.css">
+  <link rel="stylesheet" href="manager.css">
+</head>
+<body class="tl-base">
+  <a class="mg-skip tl-btn tl-btn--primary" href="#main">Skip to content</a>
+  <header class="mg-header">
+    <div class="mg-header__inner">
+      <a class="mg-back" href="index.html">Back to the module preview</a>
+      <button type="button" class="tl-btn tl-btn--secondary tl-btn--sm" id="print-btn">Print this guide</button>
+    </div>
+  </header>
+
+  <main id="main" class="mg-main" tabindex="-1">
+    <div class="mg-intro">
+      <span class="tl-label">Spot the Phish · Guide for managers</span>
+      <h1 class="tl-display mg-title">Rolling out Spot the Phish to your team</h1>
+      <p class="tl-lead">Spot the Phish is a 10-minute phishing awareness module for front-line staff. This page covers how to assign it, what your learning system records, how to read the results, and a short huddle to run afterwards.</p>
+      <ul class="mg-facts">
+        <li><strong>About 10 minutes</strong>, in 4 short parts</li>
+        <li><strong>Works on laptops and phones</strong>, in any modern browser</li>
+        <li><strong>Pass mark 80%</strong>: 5 of 6 questions</li>
+        <li><strong>Learners can leave and come back</strong> to the same spot</li>
+      </ul>
+    </div>
+
+    <nav class="mg-toc" aria-label="On this page">
+      <ol>
+        <li><a href="#assign">How to assign it</a></li>
+        <li><a href="#records">What your LMS records</a></li>
+        <li><a href="#results">How to read the results</a></li>
+        <li><a href="#huddle">A 5-minute team huddle</a></li>
+      </ol>
+    </nav>
+
+    <section class="mg-section" id="assign" aria-labelledby="h-assign">
+      <h2 class="mg-h2" id="h-assign"><span class="mg-num" aria-hidden="true">1</span>How to assign it</h2>
+      <ol class="mg-steps">
+        <li><strong>Get the zip.</strong> Your learning team has <code>spot-the-phish-scorm12.zip</code>. Upload it as it is: don’t unzip it.</li>
+        <li><strong>Add it to your LMS as a SCORM 1.2 package.</strong> Most systems call this “Add content”, “Upload course” or “Import package”. The LMS reads the course details from the zip.</li>
+        <li><strong>Set completion to “passed”.</strong> If your LMS asks how to decide completion, choose the module’s own status (“passed/failed” or “use SCORM status”). The pass mark of 80% is built in.</li>
+        <li><strong>Let learners retake it.</strong> Anyone who doesn’t pass can retake the check straight away, inside the same attempt. You don’t need to reset anything.</li>
+        <li><strong>Any launch window is fine.</strong> It works whether your LMS opens courses in a new window or inside the page.</li>
+        <li><strong>Assign it with a due date</strong> about 2 weeks out, and tell people it takes 10 minutes. A phone is fine.</li>
+      </ol>
+      <div class="tl-callout tl-callout--note">
+        <span class="tl-callout__title">Note</span>
+        <p>Everything in the module is fictional: Harborview Credit Union, its people and every email address. Nobody needs to worry that a real company is named.</p>
+      </div>
+    </section>
+
+    <section class="mg-section" id="records" aria-labelledby="h-records">
+      <h2 class="mg-h2" id="h-records"><span class="mg-num" aria-hidden="true">2</span>What your LMS records</h2>
+      <p>The module reports these standard SCORM 1.2 values. Your LMS may show them under different names.</p>
+      <div class="mg-table-wrap" tabindex="0" role="region" aria-labelledby="cap-records">
+        <table class="mg-table">
+          <caption id="cap-records">Values the module sends</caption>
+          <thead><tr><th scope="col">What you’ll see</th><th scope="col">SCORM name</th><th scope="col">What it means</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Status</th><td data-label="SCORM name"><code>lesson_status</code></td><td data-label="What it means">“Incomplete” while working through it, then “Passed” (80% or more) or “Failed”. Once passed, it never goes back.</td></tr>
+            <tr><th scope="row">Score</th><td data-label="SCORM name"><code>score.raw</code></td><td data-label="What it means">The latest check score, 0 to 100. 5 of 6 correct is 83.</td></tr>
+            <tr><th scope="row">Time</th><td data-label="SCORM name"><code>session_time</code>, <code>total_time</code></td><td data-label="What it means">Time spent in each visit, added up across visits.</td></tr>
+            <tr><th scope="row">Bookmark</th><td data-label="SCORM name"><code>lesson_location</code>, <code>suspend_data</code></td><td data-label="What it means">Where the learner stopped, so they come back to the same spot. You don’t need to read these.</td></tr>
+            <tr><th scope="row">Answers</th><td data-label="SCORM name"><code>interactions</code></td><td data-label="What it means">Each check answer: the question, what they chose, the right answer, and whether it was correct.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <h3 class="mg-h3">Question IDs in answer reports</h3>
+      <p>If your LMS has a question or interaction report, each answer is labelled with one of these IDs.</p>
+      <div class="mg-table-wrap" tabindex="0" role="region" aria-labelledby="cap-ids">
+        <table class="mg-table">
+          <caption id="cap-ids">Check questions</caption>
+          <thead><tr><th scope="col">ID</th><th scope="col">What it checks</th><th scope="col">Right answer</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><code>q1-sender</code></th><td data-label="What it checks">A display name that doesn’t match the address</td><td data-label="Right answer">b</td></tr>
+            <tr><th scope="row"><code>q2-link</code></th><td data-label="What it checks">Checking a link’s real address on a phone</td><td data-label="Right answer">c</td></tr>
+            <tr><th scope="row"><code>q3-urgency</code></th><td data-label="What it checks">What to do first when a message pushes you to act now</td><td data-label="Right answer">d</td></tr>
+            <tr><th scope="row"><code>q4-attachment</code></th><td data-label="What it checks">An unexpected attachment from someone you know</td><td data-label="Right answer">a</td></tr>
+            <tr><th scope="row"><code>q5-domain</code></th><td data-label="What it checks">Reading whose website a link really goes to</td><td data-label="Right answer">b</td></tr>
+            <tr><th scope="row"><code>q6-clicked</code></th><td data-label="What it checks">What to do after clicking and typing a password</td><td data-label="Right answer">c</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="tl-small">The inbox practice isn’t scored. Only the 6-question check counts toward the result.</p>
+    </section>
+
+    <section class="mg-section" id="results" aria-labelledby="h-results">
+      <h2 class="mg-h2" id="h-results"><span class="mg-num" aria-hidden="true">3</span>How to read the results</h2>
+      <dl class="mg-defs">
+        <div><dt>Not attempted</dt><dd>They haven’t opened it. A friendly reminder is usually enough.</dd></div>
+        <div><dt>Incomplete</dt><dd>They started and stopped. When they open it again, it picks up where they left off.</dd></div>
+        <div><dt>Failed</dt><dd>They reached the check and scored under 80%. They can retake it straight away. Someone who stays on “failed” may need 5 minutes with you, not another reminder.</dd></div>
+        <div><dt>Passed</dt><dd>Done. The score shows how they did on their last try.</dd></div>
+      </dl>
+      <h3 class="mg-h3">Look for patterns, not people</h3>
+      <ul class="mg-list">
+        <li>If many people miss the same question, cover that tell in your huddle. Reading a web address (<code>q5-domain</code>) takes practice, so it’s a good one to watch.</li>
+        <li>Time under 5 minutes usually means someone skipped through. That’s fine if they passed.</li>
+        <li>Use the results to plan support, never to single anyone out. People who feel safe admitting a mistake report phishing faster.</li>
+      </ul>
+    </section>
+
+    <section class="mg-section mg-huddle" id="huddle" aria-labelledby="h-huddle">
+      <h2 class="mg-h2" id="h-huddle"><span class="mg-num" aria-hidden="true">4</span>A 5-minute team huddle</h2>
+      <p>Run this at a team meeting in the week after the due date. Read it as written, or put it in your own words.</p>
+      <ol class="mg-script">
+        <li>
+          <p class="mg-script__time">1 minute · Open</p>
+          <p>“Thanks for doing Spot the Phish. Phishing works because it’s built to catch busy people, not careless ones. So this isn’t about anyone getting it wrong. It’s about us checking together.”</p>
+        </li>
+        <li>
+          <p class="mg-script__time">1 minute · The 5 tells</p>
+          <p>“Who can name one of the 5 tells?” Wait for answers. Fill in any that are missed: the sender’s real address, pressure to act now, a link that goes somewhere else, an attachment you didn’t expect, and a request for a login or payment.</p>
+        </li>
+        <li>
+          <p class="mg-script__time">2 minutes · A real moment</p>
+          <p>“Has anyone had an email or text recently that felt off? What made you stop?” If nobody speaks up, share one of your own. Thank whoever shares, even if they clicked.</p>
+        </li>
+        <li>
+          <p class="mg-script__time">1 minute · What to do</p>
+          <p>“If you spot one, don’t click and don’t reply. Use the Report button in your email if you have one, or forward it to the IT help desk. If you already clicked, tell IT straight away. Quick reporting helps, and nobody gets in trouble for it.”</p>
+        </li>
+      </ol>
+      <div class="tl-callout tl-callout--tip">
+        <span class="tl-callout__title">Tip</span>
+        <p>Put your team’s own reporting steps and help desk contact into the last part before the huddle. The module uses general advice because every workplace does this a little differently.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="mg-footer">
+    <div class="mg-footer__inner">
+      <img src="assets/logo-mark.svg" alt="" width="28" height="28">
+      <p class="tl-fine">Made by Tideline Learning Studio. This guide is for the public preview only and isn’t part of the LMS package.</p>
+    </div>
+  </footer>
+  <script>
+    document.getElementById('print-btn').addEventListener('click', function () { window.print(); });
+  </script>
+</body>
+</html>
