@@ -107,15 +107,49 @@ function zip(entries) {
   return Buffer.concat([...chunks, cenBuf, end]);
 }
 
+/* ---------- Packaged copies ---------- */
+// The public preview's share details (Open Graph) sit between preview-only markers in index.html.
+// The LMS copy leaves them out, so the package holds no outside links.
+const PREVIEW_ONLY = /[ \t]*<!-- preview-only[\s\S]*?<!-- \/preview-only -->\n?/g;
+function packaged(f) {
+  const data = fs.readFileSync(path.join(root, f));
+  return f === 'index.html' ? Buffer.from(data.toString('utf8').replace(PREVIEW_ONLY, '')) : data;
+}
+
+// The package must stay clean: no outside addresses and no tracking. XML/SVG namespace names are fine.
+const ALLOWED_URLS = /^https?:\/\/(www\.w3\.org\/|www\.imsproject\.org\/xsd\/|www\.adlnet\.org\/xsd\/)/;
+const RESERVED_HOST = /(^|\.)(example\.com|example|test)$/i;
+const TRACKING = /sendBeacon|google-analytics|googletagmanager|gtag\(|fbq\(|analytics\.js|hotjar|segment\.io|plausible|matomo|clarity\.ms|new Image\(\)\.src|XMLHttpRequest/i;
+function checkClean() {
+  const problems = [];
+  for (const f of CONTENT.filter(f => /\.(html|js|css|svg)$/.test(f))) {
+    // Comments can't make a request (tokens.css documents the Google Fonts snippet we replaced with fonts/), so skip them
+    const text = packaged(f).toString('utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/<!--[\s\S]*?-->/g, '');
+    for (const m of text.matchAll(/https?:\/\/[^\s"'<>)\\]+/g)) {
+      if (ALLOWED_URLS.test(m[0])) continue;
+      // The practice emails' made-up addresses use reserved domains that can't reach a real site
+      const host = (/^https?:\/\/([^/:?#]+)/.exec(m[0]) || [])[1] || '';
+      if (RESERVED_HOST.test(host)) continue;
+      problems.push(`${f}: outside address ${m[0]}`);
+    }
+    const t = TRACKING.exec(text);
+    if (t) problems.push(`${f}: looks like tracking (${t[0]})`);
+    if (f === 'index.html' && /og:|twitter:/.test(text)) problems.push('index.html: share (Open Graph) tags left in the package');
+  }
+  if (problems.length) throw new Error('The package isn\'t clean:\n  ' + problems.join('\n  '));
+  console.log('Package is clean: no outside addresses, no tracking, no share tags');
+}
+
 /* ---------- Build ---------- */
 function build() {
   for (const f of CONTENT) if (!fs.existsSync(path.join(root, f))) throw new Error('Missing package file: ' + f);
 
   // Every local file the page references must be in the package
-  const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8') + CONTENT.filter(f => f.endsWith('.css')).map(f => fs.readFileSync(path.join(root, f), 'utf8')).join('\n');
+  const html = packaged('index.html').toString('utf8') + CONTENT.filter(f => f.endsWith('.css')).map(f => fs.readFileSync(path.join(root, f), 'utf8')).join('\n');
   const refs = [...html.matchAll(/(?:src|href)="([^"#:]+)"|url\('([^':]+)'\)/g)].map(m => m[1] || m[2]).filter(r => !r.startsWith('data'));
   const missing = [...new Set(refs)].filter(r => !CONTENT.includes(r.replace(/^\.\//, '')));
   if (missing.length) throw new Error('Referenced but not packaged: ' + missing.join(', '));
+  checkClean();
 
   const xml = manifest();
   fs.writeFileSync(path.join(root, 'imsmanifest.xml'), xml);
@@ -140,13 +174,13 @@ function build() {
 
   const entries = [{ name: 'imsmanifest.xml', data: Buffer.from(xml) }]
     .concat(SCHEMAS.map(f => ({ name: f, data: fs.readFileSync(path.join(root, 'schemas', f)) })))
-    .concat(CONTENT.map(f => ({ name: f, data: fs.readFileSync(path.join(root, f)) })));
+    .concat(CONTENT.map(f => ({ name: f, data: packaged(f) })));
   fs.mkdirSync(path.dirname(OUT), { recursive: true });
   fs.writeFileSync(OUT, zip(entries));
   console.log(`Wrote ${path.relative(root, OUT)} (${entries.length} files, ${(fs.statSync(OUT).size / 1024).toFixed(0)} KB)`);
 }
 
-module.exports = { CONTENT, SCHEMAS, OUT, MASTERY };
+module.exports = { CONTENT, SCHEMAS, OUT, MASTERY, packaged };
 if (require.main === module) {
   try { build(); } catch (e) { console.error('Build failed: ' + e.message); process.exit(1); }
 }

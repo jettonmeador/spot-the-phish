@@ -107,6 +107,7 @@ function eq(a, b, msg) { assert.deepStrictEqual(a, b, msg + ` (got ${JSON.string
     eq(lastSet(s1, 'cmi.core.exit'), 'suspend', 'exit set to suspend so a learner who leaves can come back');
     ok(await frame().locator('#preview-bar').isHidden(), 'Preview bar is hidden inside an LMS');
     ok(!(await frame().locator('#footer-text').textContent()).includes('managers'), 'The guide for managers is not linked inside an LMS');
+    eq(await frame().locator('#preview-credit').count(), 0, 'No preview credit line inside an LMS');
 
     for (let i = 0; i < 5; i++) await frame().locator('#story-next').click();
     eq((await log()).filter(c => c.args && c.args[0] === 'cmi.core.lesson_location').pop().args[1], 'tells-1', 'lesson_location tracks the tells (tells-1)');
@@ -252,11 +253,19 @@ function eq(a, b, msg) { assert.deepStrictEqual(a, b, msg + ` (got ${JSON.string
     ok(await pv.locator('#preview-bar').isVisible(), 'Opened on its own, the module shows the Preview mode bar');
     eq(await pv.evaluate(() => window.Tracker.mode), 'preview', 'Tracker is in preview mode');
     ok(await pv.locator('#footer-text a[href="manager.html"]').isVisible(), 'The preview footer links the guide for managers');
+    ok(/Tideline Learning Studio/.test(await pv.locator('#preview-credit').textContent()), 'The preview footer credits Tideline Learning Studio');
+    eq(await pv.locator('meta[name="robots"]').getAttribute('content'), 'noindex, nofollow', 'The preview page asks search engines not to index it');
+    eq(await pv.locator('meta[property="og:image"]').getAttribute('content'), 'https://jettonmeador.github.io/spot-the-phish/assets/share.png', 'The preview page has an Open Graph share image');
+    ok(await pv.locator('meta[property="og:title"]').count() === 1 && await pv.locator('meta[property="og:description"]').count() === 1, 'The preview page has an Open Graph title and description');
     await pv.click('#intro-start');
     for (let i = 0; i < 3; i++) await pv.click('#story-next');
+    await pv.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
     await pv.reload();
     eq((await pv.locator('#story-count').textContent()).trim(), 'Scene 4 of 5', 'Preview remembers the place after a reload');
     ok(await pv.locator('#resume-note').isVisible(), 'Preview shows the welcome-back note');
+    eq(await pv.evaluate(() => window.scrollY), 0, 'Coming back opens at the top, where the welcome-back note is, not where the page was scrolled');
+    await pv.click('#story-next');
+    ok(await pv.locator('#resume-note').isHidden(), 'The welcome-back note goes once the learner moves on, so it never goes stale');
     await Promise.all([pv.waitForEvent('load'), pv.click('#preview-reset')]);
     ok(await pv.locator('#sec-intro').isVisible(), 'Start over clears the preview bookmark and shows the opening screen');
     eq(pageErrors, [], 'No JavaScript errors in preview mode');

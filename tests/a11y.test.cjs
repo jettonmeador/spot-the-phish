@@ -151,6 +151,11 @@ async function audit(page, label) {
       await page.click('#q-next');
     }
     await audit(page, 'Result, not passed');
+    ok(await page.evaluate(() => {
+      const a = document.querySelector('.stp-answers'), c = document.querySelector('.stp-card-print');
+      return a.open && !!(a.compareDocumentPosition(c) & Node.DOCUMENT_POSITION_FOLLOWING);
+    }), 'Not passed: “Review your answers” is open and comes before the summary card');
+    eq(await page.locator('#meter-text').textContent(), 'All parts done · retake the check to pass', 'Not passed: the meter says what’s left instead of a percentage');
     await page.click('#retake-btn');
     for (let q = 0; q < 6; q++) {
       await page.click(`.tl-option:nth-of-type(${CORRECT[q] + 1})`);
@@ -277,6 +282,44 @@ async function audit(page, label) {
   }
 
   /* ---------- Guide for managers ---------- */
+  /* ---------- Small screens and short laptops ---------- */
+  console.log('\nSmall phone and short laptop');
+  {
+    const ctx = await browser.newContext({ viewport: { width: 360, height: 640 }, isMobile: true, hasTouch: true });
+    const page = await ctx.newPage();
+    await page.goto(`${base}/index.html`);
+    const barH = await page.locator('#preview-bar').evaluate(el => el.getBoundingClientRect().height);
+    ok(barH <= 80, `On a 360 × 640 phone the preview bar stays short (${Math.round(barH)}px)`);
+    const startTop = await page.locator('#h-intro').evaluate(el => el.getBoundingClientRect().top);
+    ok(startTop < 640, `On a 360 × 640 phone the module title is on the first screen (${Math.round(startTop)}px from the top)`);
+    await audit(page, 'Opening screen at 360px');
+    await ctx.close();
+  }
+  {
+    const ctx = await browser.newContext({ viewport: { width: 1366, height: 768 } });
+    const page = await ctx.newPage();
+    await page.goto(`${base}/index.html`);
+    await page.click('#intro-start');
+    for (let i = 0; i < 5; i++) await page.click('#story-next');
+    for (let i = 0; i < 5; i++) await page.click('#tell-next');
+    await page.click('[data-email="6"]');
+    const top = await page.locator('#mail-message').evaluate(el => el.getBoundingClientRect().top);
+    ok(top >= 0 && top < 768, `On a 1366 × 768 laptop, opening an email low in the list shows its sender and subject (${Math.round(top)}px from the top)`);
+    await ctx.close();
+  }
+
+  /* ---------- Every page: not for search engines ---------- */
+  console.log('\nSearch engines');
+  {
+    const ctx = await browser.newContext();
+    const page = await ctx.newPage();
+    for (const f of ['index.html', 'manager.html', 'harness/index.html', 'harness/scorm-again.html', 'harness/frameset.html', 'harness/lms-bar.html']) {
+      await page.goto(`${base}/${f}?autolaunch=0`);
+      eq(await page.evaluate(() => (document.querySelector('meta[name="robots"]') || {}).content), 'noindex, nofollow', `${f} has noindex, nofollow`);
+    }
+    await ctx.close();
+  }
+
   console.log('\nGuide for managers');
   for (const vp of [{ width: 1280, height: 800 }, { width: 390, height: 844, isMobile: true, hasTouch: true }]) {
     const ctx = await browser.newContext({ viewport: { width: vp.width, height: vp.height }, isMobile: !!vp.isMobile, hasTouch: !!vp.hasTouch });

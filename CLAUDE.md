@@ -73,7 +73,7 @@ Save finished work to `main` unless told otherwise.
 
 ## 9. This project: Spot the Phish
 
-A 10-minute phishing awareness module, packaged as SCORM 1.2. Milestone 1 of 3.
+A 10-minute phishing awareness module, packaged as SCORM 1.2. All 3 milestones are done; `TEST-PLAN.md` says how to test it.
 
 - **Brand files:** `tokens.css`, `components.css` and `scripts/check.cjs` are copies from the brand kit. Don't edit them here; change the brand kit and copy again. Project styles go in `module.css` (the module) and `harness.css` (the test harness), tokens only.
 - **Fonts are self-hosted** in `fonts/` (`fonts.css`) instead of the Google Fonts snippet, so the package works in LMSs that block outside requests. Same families and weights.
@@ -84,6 +84,8 @@ A 10-minute phishing awareness module, packaged as SCORM 1.2. Milestone 1 of 3.
 - **Save strategy:** `Tracker.save` sends only changed values and commits at milestones (`urgent`), batching the rest. Don't add an `LMSCommit` per click.
 - **Not in the zip:** `manager.html`, `manager.css`, `harness/`, `vendor/` (scorm-again, testing only), `tests/`. The zip's contents are the `CONTENT` list in `scripts/build.cjs`. `manager.html` is linked from the preview footer only, never inside an LMS.
 - **Project styles** also include `manager.css` (the manager guide), tokens only.
+- **Preview only vs package:** share (Open Graph) tags in `index.html` sit between `<!-- preview-only -->` markers, and the build strips them from the packaged copy. The build fails if the package has an address outside reserved domains, tracking code, or share tags. Keep it that way: the package needs no outside links. `assets/share.png` comes from `node scripts/share-image.cjs`.
+- **noindex:** every HTML page has `<meta name="robots" content="noindex, nofollow">`. Add it to any new page (the accessibility test checks them).
 - **Before saving to main**, run all of these and fix every failure:
 
 ```bash

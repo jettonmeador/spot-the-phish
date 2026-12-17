@@ -189,7 +189,7 @@
         { key: 'link', note: 'The button goes to the same lookalike domain, <span class="stp-mono">harb0rview.example</span>.' },
         { key: 'request', note: 'It asks for your bank details. Payroll changes go through the People Team in person or by phone.' }
       ],
-      takeaway: 'Lookalike domains are easy to miss when you’re busy. Read the address letter by letter when money is involved.'
+      takeaway: 'Lookalike domains slip past you when you’re busy. Read the address letter by letter when money is involved.'
     },
     {
       id: 'parking',
@@ -228,8 +228,8 @@
         'It must be from a new payroll partner.'
       ],
       correct: 1,
-      right: 'Anyone can type any display name, and logos are easy to copy. The address is what counts, and ours end in @harborview.example.',
-      wrong: 'Display names and logos are easy to fake. The address ends in harborview-pay.test, which isn’t ours, so treat it as suspicious.'
+      right: 'Anyone can type any display name, and logos take seconds to copy. The address is what counts, and ours end in @harborview.example.',
+      wrong: 'Display names and logos take seconds to fake. The address ends in harborview-pay.test, which isn’t ours, so treat it as suspicious.'
     },
     {
       id: 'q2-link',
@@ -268,7 +268,7 @@
       ],
       correct: 0,
       right: 'Accounts do get taken over, so a known address isn’t proof. A quick call or chat message settles it.',
-      wrong: 'If Priya’s account has been taken over, the attacker reads your reply and the file is just as risky on a phone. Check with her another way first.'
+      wrong: 'If Priya’s account has been taken over, the attacker reads your reply and the file is as risky on a phone. Check with her another way first.'
     },
     {
       id: 'q5-domain',

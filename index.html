@@ -6,6 +6,19 @@
   <title>Spot the Phish · Phishing awareness</title>
   <meta name="description" content="A 10-minute phishing awareness module: a short story, the 5 tells, a practice inbox and a 6-question check.">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <meta name="robots" content="noindex, nofollow">
+  <!-- preview-only: share details for the public preview. scripts/build.cjs removes this block from the SCORM package. -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Tideline Learning Studio">
+  <meta property="og:title" content="Spot the Phish · A 10-minute phishing awareness module">
+  <meta property="og:description" content="Learn the 5 tells of a phishing email, then practice on an inbox that looks like the real thing. A free preview from Tideline Learning Studio.">
+  <meta property="og:url" content="https://jettonmeador.github.io/spot-the-phish/">
+  <meta property="og:image" content="https://jettonmeador.github.io/spot-the-phish/assets/share.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Spot the Phish, a phishing awareness module from Tideline Learning Studio: an envelope under a magnifying glass on calm water.">
+  <meta name="twitter:card" content="summary_large_image">
+  <!-- /preview-only -->
   <link rel="stylesheet" href="fonts.css">
   <link rel="stylesheet" href="tokens.css">
   <link rel="stylesheet" href="components.css">
@@ -17,7 +30,7 @@
   <!-- Shown only when no LMS is found -->
   <div class="stp-preview" id="preview-bar" hidden>
     <div class="stp-preview__inner">
-      <p class="stp-preview__text"><span class="stp-preview__label">Preview mode</span> This copy isn’t connected to a learning system, so no score is recorded. Your place is saved in this browser only.</p>
+      <p class="stp-preview__text"><span class="stp-preview__label">Preview mode</span> <span class="stp-preview__long">This copy isn’t connected to a learning system, so no score is recorded. Your place is saved in this browser only.</span><span class="stp-preview__short">No score is recorded.</span></p>
       <button type="button" class="tl-btn tl-btn--quiet tl-btn--sm" id="preview-reset">Start over</button>
     </div>
   </div>
@@ -145,8 +158,8 @@
           </div>
           <figcaption class="stp-scene__text">
             <p class="stp-scene__kicker">8:52 on a Monday</p>
-            <h2 class="stp-scene__title">The busiest ten minutes of the week</h2>
-            <p>Maya opens the Eastside branch of Harborview Credit Union in eight minutes. The cash drawer still needs counting, her coffee is too hot to drink, and her inbox has 23 new messages.</p>
+            <h2 class="stp-scene__title">The busiest 10 minutes of the week</h2>
+            <p>Maya opens the Eastside branch of Harborview Credit Union in 8 minutes. The cash drawer still needs counting, her coffee is too hot to drink, and her inbox has 23 new messages.</p>
           </figcaption>
         </figure>
 
@@ -242,7 +255,7 @@
           </div>
           <figcaption class="stp-scene__text">
             <p class="stp-scene__kicker">The pause</p>
-            <h2 class="stp-scene__title">Five seconds, two checks</h2>
+            <h2 class="stp-scene__title">5 seconds, 2 checks</h2>
             <p>Maya stops. She rests her pointer on the button without clicking, and the real address appears at the bottom of the screen: it ends in <span class="stp-mono">harborview-it.test</span>, not <span class="stp-mono">harborview.example</span>. The sender’s address doesn’t match either.</p>
           </figcaption>
         </figure>
@@ -269,7 +282,7 @@
           <figcaption class="stp-scene__text">
             <p class="stp-scene__kicker">One report protects everyone</p>
             <h2 class="stp-scene__title">She presses Report</h2>
-            <p>Within the hour, the security team removes the email from 140 inboxes across the credit union. Two people had already opened it. Nobody signed in. That 5-second pause is what the rest of this module is about.</p>
+            <p>Within the hour, the security team removes the email from 140 inboxes across the credit union. 2 people had already opened it. Nobody signed in. That 5-second pause is what the rest of this module is about.</p>
           </figcaption>
         </figure>
 
@@ -329,7 +342,7 @@
             <div class="stp-specimen__row"><span class="stp-specimen__key">Subject</span><span><mark class="stp-hl">Final notice: access ends in 30 minutes</mark></span></div>
             <p class="stp-specimen__body">Your account will be <mark class="stp-hl">locked today</mark> unless you confirm your details now.</p>
           </div>
-          <p class="stp-specimen__note"><span class="stp-specimen__tag">Tell</span> Two pressure phrases in 2 lines. Real IT notices give days, not minutes.</p>
+          <p class="stp-specimen__note"><span class="stp-specimen__tag">Tell</span> 2 pressure phrases in 2 lines. Real IT notices give days, not minutes.</p>
         </div>
       </article>
 
@@ -339,7 +352,7 @@
           <p class="stp-tell__kicker">Tell 3 of 5</p>
           <h2 class="tl-h3 stp-tell__title" id="tell-h2" tabindex="-1">A link that doesn’t match</h2>
           <p>The words you see on a link can say anything. The real address is what counts. On a laptop, rest your pointer on the link and read the address that appears at the bottom of the window. On a phone, press and hold the link.</p>
-          <p class="stp-tell__do"><strong>What to do:</strong> find the domain, the part just before the first single slash, and read it from right to left. <span class="stp-mono">harborview.example.login.test</span> belongs to <span class="stp-mono">login.test</span>.</p>
+          <p class="stp-tell__do"><strong>What to do:</strong> find the domain, the part right before the first single slash, and read it from right to left. <span class="stp-mono">harborview.example.login.test</span> belongs to <span class="stp-mono">login.test</span>.</p>
         </div>
         <div class="stp-specimen" aria-label="Example link and its real address">
           <p class="stp-specimen__label">Example</p>

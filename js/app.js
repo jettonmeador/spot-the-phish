@@ -98,6 +98,8 @@
   var boot = T.init();
   var resumed = false;
   var restored = decode(boot.state) || fromLocation(boot.location);
+  // Reopen at the top, where the welcome-back note is, not wherever the browser last scrolled to
+  try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; } catch (e) { /* ignore */ }
   if (restored) { state = restored; resumed = true; }
 
   function bookmark() {
@@ -108,7 +110,12 @@
     return state.qr ? 'check-result' : 'check-' + (state.qi + 1);
   }
   /* Routine saves are batched; pass true at milestones to commit straight away */
-  function save(urgent) { T.save(encode(state), bookmark(), { urgent: !!urgent }); renderProgressBar(); }
+  var booted = false;
+  function save(urgent) {
+    T.save(encode(state), bookmark(), { urgent: !!urgent });
+    renderProgressBar();
+    if (booted) hideResume(); // The welcome-back note goes once the learner moves on, so it never goes stale
+  }
   window.STP = { encode: encode, decode: decode, fromLocation: fromLocation }; // For tests
 
   /* ---------- Navigation between parts ---------- */
@@ -180,6 +187,8 @@
     var pct = Math.round(total * 100);
     var mins = Math.round(left);
     var text = pct + '% complete' + (pct >= 100 ? '' : ' · about ' + Math.max(1, mins) + (mins > 1 ? ' minutes' : ' minute') + ' left');
+    // After a check that didn't pass, say what's left instead of an odd "96%"
+    if (state.qr && state.sc >= 0 && state.sc < T.passMark) text = 'All parts done · retake the check to pass';
     var bar = $('meter-bar');
     bar.setAttribute('aria-valuenow', String(pct));
     bar.setAttribute('aria-valuetext', text);
@@ -404,9 +413,15 @@
     save();
     if (opts && opts.focus) {
       // On a phone the reader replaces the list, so bring its top into view
+      var phone = window.matchMedia('(max-width: 759px)').matches;
       var top = mail.getBoundingClientRect().top + window.pageYOffset - 8;
-      if (window.matchMedia('(max-width: 759px)').matches && window.pageYOffset > top) window.scrollTo(0, top);
-      $('msg-subject').focus({ preventScroll: !window.matchMedia('(max-width: 759px)').matches });
+      if (phone && window.pageYOffset > top) window.scrollTo(0, top);
+      $('msg-subject').focus({ preventScroll: !phone });
+      // On a laptop, opening an email low in the list can leave the reader's top (sender, subject) above the screen
+      if (!phone) {
+        var head = $('mail-message').getBoundingClientRect().top;
+        if (head < 0) window.scrollBy(0, head - 16);
+      }
     }
   }
 
@@ -670,11 +685,12 @@
         '<button type="button" class="tl-btn tl-btn--secondary" id="review-btn">Review the 5 tells</button>';
     }
     html += '</div></div>';
-    html += cardHTML();
-    html += '<details class="stp-answers"><summary class="stp-answers__summary">Review your answers</summary><ol class="stp-result__list">' + C.QUIZ.map(function (q, i) {
+    var answers = '<details class="stp-answers"' + (passed ? '' : ' open') + '><summary class="stp-answers__summary">Review your answers</summary><ol class="stp-result__list">' + C.QUIZ.map(function (q, i) {
       var ok = state.q.charAt(i) === String(q.correct);
       return '<li><span class="stp-result__mark ' + (ok ? 'is-correct' : 'is-incorrect') + '">' + (ok ? 'Correct' : 'Not quite') + '</span> ' + q.question + '</li>';
     }).join('') + '</ol></details>';
+    // Not passed: show which answers missed first (open), then the card. Passed: the card first.
+    html += passed ? cardHTML() + answers : answers + cardHTML();
     html += '</div>';
     result.innerHTML = html;
     result.hidden = false;
@@ -732,6 +748,13 @@
     $('preview-reset').addEventListener('click', restartPreview);
     // The managers' guide is for the public preview only. It isn't in the LMS package,
     // so only link it when it's really there (not in an unzipped package opened on its own).
+    if (!T.apiFound) {
+      var credit = document.createElement('p');
+      credit.className = 'tl-small stp-footer__link';
+      credit.id = 'preview-credit';
+      credit.textContent = 'Public preview · © 2026 Tideline Learning Studio';
+      $('footer-text').appendChild(credit);
+    }
     if (!T.apiFound && /^https?:$/.test(location.protocol) && window.fetch) {
       fetch('manager.html', { method: 'HEAD' }).then(function (r) {
         if (!r.ok) return;
@@ -774,4 +797,5 @@
 
   if (state.in) showSection(Math.min(state.sec, state.max), { focus: false });
   else showIntro();
+  booted = true;
 })();

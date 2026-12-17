@@ -1,114 +1,136 @@
 # Spot the Phish
 
-A 10-minute phishing awareness module for front-line staff, packaged as **SCORM 1.2** so any LMS can track it. A Tideline Learning Studio project, built to the [Tideline brand kit](https://github.com/jettonmeador/brand-kit) rules (see `CLAUDE.md`).
+A 10-minute phishing awareness module for front-line staff, packaged as **SCORM 1.2** so any LMS can track it. Learners read a short illustrated story, learn the 5 tells of a phishing email, practice on a mock inbox, and pass a 6-question check. It works on work laptops and phones, with a keyboard or a screen reader.
 
-**Milestone 2 of 3.** Milestone 2 added an opening screen, a progress meter, a finished screen with a printable summary card, a guide for managers, a save strategy that survives awkward LMSs, a second check through scorm-again, and a SCORM Cloud checklist.
+A Tideline Learning Studio project, built to the [Tideline brand kit](https://github.com/jettonmeador/brand-kit) rules (see `CLAUDE.md`). **All 3 milestones are done.**
+
+Everything in it is fictional: Harborview Credit Union, its people and every address. Addresses use reserved domains (`.example`, `.test`, `example.com`) that can't reach a real site.
 
 ## What learners do
 
 | Part | What happens | About |
 | --- | --- | --- |
+| Opening screen | The title, the time it takes, and what they'll be able to do by the end. | |
 | 1. Why it works | A 5-scene illustrated story: Maya, a busy Monday, a convincing email, and the 5-second pause that stops it. | 2 min |
-| 2. The 5 tells | Sender address, urgency, a link that doesn't match, an unexpected attachment, a request for a login or payment. Each with a worked example. | 2 min |
-| 3. Practice inbox | A mock mail app with 8 emails for the fictional Harborview Credit Union (5 phishing, 3 safe). Hover or press and hold links to see the real address, then **Mark as safe** or **Report phishing**. Each answer explains which tells were there and highlights them in the email. | 4 min |
-| 4. Check | 6 questions, one at a time, with feedback. Pass mark 80% (5 of 6). A learner who doesn't pass can review and retake. | 2 min |
+| 2. The 5 tells | Sender address, urgency, a link that doesn't match, an unexpected attachment, a request for a login or payment. Each one has a worked example. | 2 min |
+| 3. Practice inbox | A mock mail app with 8 emails (5 phishing, 3 safe). Hover or press and hold a link to see its real address, then choose **Mark as safe** or **Report phishing**. Each answer explains which tells were there. | 4 min |
+| 4. Check | 6 questions, one at a time, with feedback. The pass mark is 80% (5 of 6). Anyone who doesn't pass sees which answers missed and can retake the check straight away. | 2 min |
+| Finished screen | The result, the score and a **What to do when you spot one** card that prints on its own. | |
 
-Learners start on a short opening screen (title, time, what they'll be able to do). A progress meter across the 4 parts shows how far along they are and about how many minutes are left. Parts unlock in order, and learners can go back to any part they've reached. At the end, a finished screen shows the result, the score and a **What to do when you spot one** card that prints on its own.
+A progress meter shows how far along learners are and about how many minutes are left. Their place is saved as they go, so they can stop between tasks and come back to the same spot.
+
+## Preview it
+
+**Locally:**
+
+```bash
+npm install
+npm run serve
+```
+
+Then open `http://localhost:8080/`. Opened outside an LMS, the module runs in **preview mode**: a gold bar says so, nothing is reported anywhere, and the learner's place is kept in that browser (with a **Start over** button).
+
+**On GitHub Pages:** in the repository's **Settings → Pages**, choose **Deploy from a branch**, then `main` and `/ (root)`. The preview will be at `https://jettonmeador.github.io/spot-the-phish/`, with:
+
+- the manager guide at `/manager.html`
+- the test harness at `/harness/`
+
+The `.nojekyll` file is already there.
+
+The public preview:
+
+- has Open Graph tags and a share image (`assets/share.png`), so a pasted link shows a proper card
+- credits Tideline Learning Studio in the footer and links the guide for managers
+- has `noindex, nofollow` on every page, so search engines leave it out
+
+## Build the zip
+
+```bash
+npm install        # once
+npm run build      # writes imsmanifest.xml and dist/spot-the-phish-scorm12.zip
+```
+
+The build:
+
+- checks that every file the module uses is in the package, and nothing else
+- removes the preview's share tags from the packaged copy of `index.html`
+- **fails if the package has an outside address or anything that looks like tracking**
+- validates the manifest against the SCORM 1.2 schemas
+
+The zip is about 390 KB: the module, its fonts (self-hosted, so it works in LMSs that block outside requests), the manifest and its schema files. The manager guide, test harness, vendor code and tests aren't in it.
+
+To remake the share image after changing the opening art: `node scripts/share-image.cjs`.
+
+## Load it into an LMS
+
+1. Upload `dist/spot-the-phish-scorm12.zip` as it is (don't unzip it) as a **SCORM 1.2** package. Most LMSs call this Add content, Upload course or Import package.
+2. If the LMS asks how to decide completion, use the module's own status (“passed/failed” or “use SCORM status”). The 80% pass mark is in the manifest. If your LMS sends its own mastery score, that wins.
+3. Any launch setting works: new window, same window or frame.
+4. Launch it once yourself before assigning it. `SCORM-CLOUD-TEST.md` is a step-by-step check using SCORM Cloud's free account. `manager.html` explains what the LMS records and includes a 5-minute team huddle script.
+
+### What it reports
+
+- `cmi.core.lesson_status`: `incomplete` on the first launch, then `passed` or `failed`. It never downgrades `passed`.
+- `cmi.core.score.raw` (0–100), with `score.min` 0 and `score.max` 100.
+- `cmi.core.session_time` on every exit, adding up to `total_time`.
+- `cmi.core.lesson_location` and `cmi.suspend_data`, with `cmi.core.exit = suspend`, so learners come back to the same email or question.
+- One `cmi.interactions.n` per quiz answer: id (`q1-sender` to `q6-clicked`), type, response, correct pattern, result, weighting, latency and time.
+- `cmi.core.exit = ""` when the learner presses **Finish the module**. Nothing is sent after `LMSFinish`.
+
+### Built for awkward LMSs
+
+- **Compact bookmark.** `suspend_data` is about 45 characters (never over 64), so an LMS that keeps only 255 characters still resumes. Format: `2~in~sec~max~st~tl~em~op~cur~q~qi~qr~att~sc~done`. Older milestone 1 bookmarks are still read.
+- **Fallback.** If `suspend_data` comes back damaged, the module rebuilds the learner's place from `lesson_location`.
+- **Saves less often.** Only changed values are sent. `LMSCommit` runs straight away only at milestones (start, a new part, a score, finish, leaving the page). Other changes are batched 20 seconds after the last one, and when the page is hidden.
+- **Popups and frames.** The API is found up to 7 parent windows away, then through `window.opener`.
+- **Guarded calls.** An LMS that throws an error can't stop the module.
+- **Clean package.** No analytics, no outside requests, no outside links.
+
+## Test it
+
+```bash
+npm run build      # the package and manifest
+npm run check      # Tideline brand check: module, manager guide, harness pages
+npm test           # SCORM end to end, scorm-again, LMS quirks, accessibility
+```
+
+Or run them all with `npm run verify`.
+
+`TEST-PLAN.md` lists everything the tests cover, and what a person should check by hand in a real LMS, on a phone, and with a keyboard and a screen reader.
+
+### Test harness
+
+`harness/` is a local stand-in for an LMS. It launches the module, answers its SCORM 1.2 calls strictly, keeps the learner record between launches and logs every call, showing any rule broken as an error. Open it over `http://` (`npm run serve`), not as a file.
+
+Its **LMS behaviour** menu (or `?quirk=` in the address) imitates awkward LMSs:
+
+| Quirk | What the harness does |
+| --- | --- |
+| `slow-commit` | Every `LMSCommit` blocks for 750 ms |
+| `popup` | Launches the module in a popup window |
+| `frameset` | Loads the module inside an old-style frameset |
+| `suspend255` | Silently cuts `cmi.suspend_data` to 255 characters |
+
+`harness/scorm-again.html` runs the module against scorm-again, an independent open-source SCORM 1.2 runtime, as a second opinion.
 
 ## Files
 
 | Path | What it is |
 | --- | --- |
-| `index.html` | The module (story and tells markup live here) |
+| `index.html` | The module (the story, tells and opening screen live here) |
 | `js/content.js` | The 8 emails and 6 questions |
-| `js/scorm.js` | `Tracker`: SCORM 1.2 API wrapper with a preview fallback |
-| `js/app.js` | Module behaviour |
+| `js/scorm.js` | `Tracker`: the SCORM 1.2 wrapper with a preview fallback |
+| `js/app.js` | Module behaviour, including the bookmark format |
 | `module.css` | Module styles (tokens only) |
 | `fonts.css`, `fonts/` | Self-hosted Fraunces and Inter (SIL OFL) |
 | `tokens.css`, `components.css`, `scripts/check.cjs` | Copied from the brand kit, unchanged |
-| `imsmanifest.xml` | SCORM 1.2 manifest, generated by `scripts/build.cjs` |
-| `schemas/` | The SCORM 1.2 schema files, packaged next to the manifest |
+| `assets/` | Logo mark, favicon and the preview's share image |
+| `imsmanifest.xml`, `schemas/` | SCORM 1.2 manifest (generated) and its schema files |
 | `dist/spot-the-phish-scorm12.zip` | **The package to upload to an LMS** |
-| `manager.html`, `manager.css` | One-page guide for managers. Linked from the preview footer only, **not** in the zip |
-| `SCORM-CLOUD-TEST.md` | Step-by-step checklist for testing the zip on SCORM Cloud's free account |
-| `harness/index.html`, `harness.js` | Strict SCORM 1.2 test harness with LMS quirk modes |
-| `harness/frameset.html`, `lms-bar.html` | The frameset quirk's old-style LMS layout |
-| `harness/scorm-again.html`, `scorm-again.js` | Second check through the scorm-again runtime |
-| `vendor/scorm-again/` | scorm-again 3.7.2 (MIT), for testing only, **not** in the zip |
-| `tests/scorm.test.cjs` | End-to-end SCORM test through the strict harness |
-| `tests/scorm-again.test.cjs` | The same journey through scorm-again |
-| `tests/quirks.test.cjs` | Every quirk mode, plus a damaged bookmark |
-| `tests/a11y.test.cjs` | axe + brand rules in every state, keyboard, touch, reduced motion, print, the manager guide |
-
-## Upload to an LMS
-
-Upload `dist/spot-the-phish-scorm12.zip` as a SCORM 1.2 package. It reports:
-
-- `cmi.core.lesson_status`: `incomplete` on first launch, then `passed` or `failed` against the 80% mastery score (`adlcp:masteryscore` in the manifest; an LMS-supplied `cmi.student_data.mastery_score` wins)
-- `cmi.core.score.raw` (0–100), with `score.min` 0 and `score.max` 100
-- `cmi.core.session_time` on every exit, as `HH:MM:SS.SS`
-- `cmi.core.lesson_location` and `cmi.suspend_data` as the learner moves, with `cmi.core.exit = suspend`, so a learner who leaves comes back to the same spot (the same email, the same question)
-- One `cmi.interactions.n` record per quiz answer (id, type, response, correct pattern, result, weighting, latency, time)
-- `cmi.core.exit = ""` when the learner presses **Finish the module**
-
-The module never downgrades a `passed` status, and sends nothing after `LMSFinish`.
-
-### Built for awkward LMSs
-
-- **Compact bookmark.** `suspend_data` is a short string of about 45 characters, never over 64, so an LMS that keeps only 255 characters (instead of SCORM 1.2's 4096) still resumes correctly. Format: `2~in~sec~max~st~tl~em~op~cur~q~qi~qr~att~sc~done` (version, started, part, furthest part, scene, tell, 8 inbox answers, opened emails as hex bits, open email, 6 quiz answers, question, result shown, attempt, score, finished). Bookmarks saved by milestone 1 (JSON) are still read.
-- **Fallback.** If `suspend_data` comes back damaged or cut, the module rebuilds the learner's place from `lesson_location` (for example `tells-3`) instead of starting over.
-- **Saves less often.** Values are only sent when they change. `LMSCommit` runs straight away only at milestones (starting, a new part, a score, finishing, leaving); other changes are committed in one batch 20 seconds after the last one, and when the page is hidden. An LMS that's slow to commit makes the learner wait about 6 times a session, not on every click.
-- **Popups and frames.** The API is found up to 7 parent windows away, then through `window.opener`.
-- **Guarded calls.** Every API call is wrapped, so an LMS that throws can't stop the module.
-
-## For managers
-
-`manager.html` covers how to assign the module, what the LMS records (with a table of question IDs), how to read the results, and a 5-minute team huddle script. It prints cleanly. It's linked from the preview's footer only: the LMS package doesn't include it or link to it.
-
-## Testing on SCORM Cloud
-
-See `SCORM-CLOUD-TEST.md` for the exact upload steps and what to check (passed/failed, score, time, resume).
-
-## Preview mode and GitHub Pages
-
-Opened outside an LMS, the module runs in **preview mode**: a gold bar says so, nothing is reported, and the learner's place is kept in the browser (with a **Start over** button).
-
-To publish a preview: repository **Settings → Pages → Deploy from a branch → `main` / root**. The module will be at the site root, the manager guide at `/manager.html` and the harness at `/harness/`. The `.nojekyll` file is already there.
-
-## Develop and test
-
-```bash
-npm install              # axe-core and Playwright (needs a Chromium: npx playwright install chromium)
-npm run serve            # http://localhost:8080/  and the harness at /harness/
-npm run build            # regenerate imsmanifest.xml and the zip (validates the manifest with xmllint)
-npm run check            # Tideline brand check on the module, manager guide and both harness pages
-npm test                 # SCORM end-to-end, scorm-again, quirk modes, accessibility
-```
-
-The harness must be opened over `http://` (use `npm run serve`), not as a file: browsers block a framed page from reaching `window.parent.API` across `file://` pages.
-
-### Harness quirk modes
-
-Pick one from the **LMS behaviour** menu in the harness, or add `?quirk=` to its address:
-
-| Quirk | What the harness does |
-| --- | --- |
-| `slow-commit` | Every `LMSCommit` blocks for 750 ms, like an LMS that saves with a synchronous request |
-| `popup` | Launches the module in a popup window; the API is found through `window.opener` |
-| `frameset` | Loads the module inside an old-style frameset, two windows below the API |
-| `suspend255` | Silently cuts `cmi.suspend_data` to 255 characters, and logs it when it does |
-
-The learner record is kept when you switch quirks, so you can start in one and resume in another.
-
-### What the SCORM test does
-
-1. **Launch 1:** fresh learner, starts from the opening screen, works through the story and tells, answers 4 of 8 emails, then quits halfway.
-2. **Launch 2:** resumes on the same open email with the 4 answers restored, finishes the inbox, scores 67% (failed), retakes, scores 100% (passed), presses Finish.
-3. **Launch 3:** reopens the finished module and checks nothing is undone.
-4. **Preview:** opens the module alone and checks preview mode, the browser bookmark and Start over.
-
-It checks every key and value sent, the call order on exit, that commits are batched, the bookmark format and length, data formats, interactions, `total_time`, the finished screen, and that the strict harness logged no SCORM errors.
-
-`tests/scorm-again.test.cjs` runs the same journey against scorm-again and checks its error code after every call and the data it would send to a server. scorm-again is lenient in one place (it accepts `LMSSetValue` after `LMSFinish`), so the strict harness stays the main check.
-
-`tests/quirks.test.cjs` runs a quit-and-resume journey under each quirk and checks the result, the time, no errors, every bookmark at 255 characters or fewer, few commits under `slow-commit`, and the `lesson_location` fallback for a damaged bookmark.
+| `manager.html`, `manager.css` | Guide for managers (preview only, not in the zip) |
+| `SCORM-CLOUD-TEST.md` | Step-by-step SCORM Cloud check |
+| `TEST-PLAN.md` | Automated and hand testing |
+| `harness/` | The SCORM 1.2 test harness, quirk modes and the scorm-again page |
+| `vendor/scorm-again/` | scorm-again 3.7.2 (MIT), for testing only |
+| `scripts/` | `build.cjs` (zip), `serve.cjs` (local server), `share-image.cjs`, `check.cjs` (brand check) |
+| `tests/` | The 4 test suites |

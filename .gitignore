@@ -2,3 +2,4 @@ node_modules/
 test-results/
 shots/
 .DS_Store
+.share-render.html
