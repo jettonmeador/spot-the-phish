@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SCORM 1.2 test harness · Spot the Phish</title>
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../fonts.css">
+  <link rel="stylesheet" href="../tokens.css">
+  <link rel="stylesheet" href="../components.css">
+  <link rel="stylesheet" href="../harness.css">
+</head>
+<body class="tl-base">
+  <header class="hx-header">
+    <div class="hx-header__inner">
+      <div>
+        <span class="tl-label">Developer tool</span>
+        <h1 class="hx-title">SCORM 1.2 test harness</h1>
+        <p class="hx-sub">This page acts like an LMS. It launches Spot the Phish, answers its SCORM 1.2 calls, keeps the learner record between launches, and logs every call. Anything that breaks a SCORM 1.2 rule shows as an error.</p>
+      </div>
+      <div class="hx-controls">
+        <div class="tl-btn-group">
+          <button type="button" class="tl-btn tl-btn--primary" id="btn-launch">Launch</button>
+          <button type="button" class="tl-btn tl-btn--secondary" id="btn-exit" disabled>Exit the module</button>
+          <button type="button" class="tl-btn tl-btn--quiet" id="btn-reset">Clear learner record</button>
+        </div>
+        <p class="hx-state" id="state" role="status">Loading…</p>
+      </div>
+    </div>
+  </header>
+
+  <main class="hx-main">
+    <section class="hx-stage" aria-label="Module">
+      <iframe id="module-frame" class="hx-frame" title="Spot the Phish module" src="about:blank"></iframe>
+    </section>
+
+    <aside class="hx-panel" aria-label="LMS data">
+      <section class="hx-box" aria-labelledby="h-model">
+        <h2 class="hx-box__title" id="h-model">Learner record</h2>
+        <div class="hx-table-wrap">
+          <table class="hx-table"><tbody id="model"></tbody></table>
+        </div>
+      </section>
+      <section class="hx-box hx-box--log" aria-labelledby="h-log">
+        <div class="hx-box__head">
+          <h2 class="hx-box__title" id="h-log">Call log</h2>
+          <p class="hx-box__meta"><span id="log-count">0 entries</span> · <span id="err-count" class="hx-errcount">No errors</span></p>
+          <button type="button" class="tl-btn tl-btn--quiet tl-btn--sm" id="btn-clear-log">Clear log</button>
+        </div>
+        <div class="hx-log" tabindex="0" aria-label="Call log, newest at the bottom">
+          <ol class="hx-log__list" id="log"></ol>
+        </div>
+      </section>
+    </aside>
+  </main>
+
+  <script src="harness.js"></script>
+</body>
+</html>

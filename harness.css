@@ -1,0 +1,54 @@
+/* =====================================================================
+   Spot the Phish · SCORM test harness styles (developer tool)
+   Tokens only, like every Tideline page.
+   ===================================================================== */
+.hx-header { border-bottom: var(--tl-border-hairline) solid var(--tl-border); }
+.hx-header__inner {
+  padding: var(--tl-space-4) var(--tl-space-5);
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--tl-space-4) var(--tl-space-6); align-items: end;
+}
+.hx-title { margin: var(--tl-space-1) 0; font-family: var(--tl-font-heading); font-size: var(--tl-text-lg); font-weight: var(--tl-weight-semibold); line-height: var(--tl-leading-snug); }
+.hx-sub { margin: 0; max-width: var(--tl-width-text); font-size: var(--tl-text-sm); color: var(--tl-text-muted); }
+.hx-controls { display: flex; flex-direction: column; align-items: flex-end; gap: var(--tl-space-2); }
+.hx-state { margin: 0; font-size: var(--tl-text-sm); color: var(--tl-text-muted); text-align: right; }
+
+.hx-main { display: grid; grid-template-columns: minmax(0, 1fr) 30rem; gap: var(--tl-space-4); padding: var(--tl-space-4) var(--tl-space-5) var(--tl-space-5); }
+.hx-frame { display: block; width: 100%; height: calc(100vh - 12rem); min-height: 36rem; border: var(--tl-border-hairline) solid var(--tl-border-control); border-radius: var(--tl-radius-sm); background: var(--tl-bg); }
+.hx-panel { display: flex; flex-direction: column; gap: var(--tl-space-4); min-width: 0; }
+.hx-box { background: var(--tl-bg-raised); border: var(--tl-border-hairline) solid var(--tl-border); border-radius: var(--tl-radius-sm); padding: var(--tl-space-3) var(--tl-space-4); min-width: 0; }
+.hx-box__head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--tl-space-1) var(--tl-space-3); }
+.hx-box__title { margin: 0 0 var(--tl-space-2); font-family: var(--tl-font-body); font-size: var(--tl-text-sm); font-weight: var(--tl-weight-semibold); }
+.hx-box__head .hx-box__title { margin: 0; }
+.hx-box__meta { margin: 0; font-size: var(--tl-text-xs); color: var(--tl-text-muted); }
+.hx-box__head .tl-btn { margin-left: auto; }
+.hx-errcount.is-error { color: var(--tl-color-error); font-weight: var(--tl-weight-semibold); }
+
+.hx-table-wrap { overflow-x: auto; }
+.hx-table { width: 100%; border-collapse: collapse; font-size: var(--tl-text-xs); }
+.hx-table th, .hx-table td { text-align: left; vertical-align: top; padding: var(--tl-space-1) var(--tl-space-2); border-top: var(--tl-border-hairline) solid var(--tl-border); }
+.hx-table th { font-family: var(--tl-font-mono); font-weight: var(--tl-weight-regular); color: var(--tl-text-muted); width: 46%; overflow-wrap: anywhere; }
+.hx-table td { font-family: var(--tl-font-mono); overflow-wrap: anywhere; }
+
+.hx-box--log { display: flex; flex-direction: column; }
+.hx-log { margin-top: var(--tl-space-2); max-height: 26rem; overflow: auto; border-top: var(--tl-border-hairline) solid var(--tl-border); }
+.hx-log:focus-visible { outline: var(--tl-focus-width) solid var(--tl-focus); outline-offset: var(--tl-focus-offset); }
+.hx-log__list { list-style: none; margin: 0; padding: 0; font-family: var(--tl-font-mono); font-size: var(--tl-text-xs); }
+.hx-log__row { display: grid; grid-template-columns: 2.5rem minmax(0, 1fr); gap: 0 var(--tl-space-2); padding: var(--tl-space-1) 0; border-bottom: var(--tl-border-hairline) solid var(--tl-border); }
+.hx-log__n { color: var(--tl-text-muted); text-align: right; }
+.hx-log__call { overflow-wrap: anywhere; }
+.hx-log__ret { color: var(--tl-color-teal); }
+.hx-log__row.is-note .hx-log__call { font-family: var(--tl-font-body); color: var(--tl-text-muted); }
+.hx-log__row.is-error { background: var(--tl-color-error-tint); }
+.hx-log__row.is-error .hx-log__call { color: var(--tl-text); }
+.hx-log__err { grid-column: 2; color: var(--tl-color-error); font-weight: var(--tl-weight-semibold); font-family: var(--tl-font-body); }
+
+@media (max-width: 1100px) {
+  .hx-main { grid-template-columns: 1fr; }
+  .hx-frame { height: 80vh; }
+}
+@media (max-width: 760px) {
+  .hx-header__inner { grid-template-columns: 1fr; padding: var(--tl-space-4); }
+  .hx-controls { align-items: flex-start; }
+  .hx-state { text-align: left; }
+  .hx-main { padding: var(--tl-space-3) var(--tl-space-4) var(--tl-space-5); }
+}

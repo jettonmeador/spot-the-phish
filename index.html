@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Spot the Phish · Phishing awareness</title>
+  <meta name="description" content="A 10-minute phishing awareness module: a short story, the 5 tells, a practice inbox and a 6-question check.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="fonts.css">
+  <link rel="stylesheet" href="tokens.css">
+  <link rel="stylesheet" href="components.css">
+  <link rel="stylesheet" href="module.css">
+</head>
+<body class="tl-base">
+  <a class="stp-skip tl-btn tl-btn--primary" href="#main">Skip to content</a>
+
+  <!-- Shown only when no LMS is found -->
+  <div class="stp-preview" id="preview-bar" hidden>
+    <div class="stp-preview__inner">
+      <p class="stp-preview__text"><span class="stp-preview__label">Preview mode</span> This copy isn’t connected to a learning system, so no score is recorded. Your place is saved in this browser only.</p>
+      <button type="button" class="tl-btn tl-btn--quiet tl-btn--sm" id="preview-reset">Start over</button>
+    </div>
+  </div>
+
+  <header class="stp-header">
+    <div class="stp-header__inner">
+      <div class="stp-title">
+        <p class="stp-title__name">Spot the Phish</p>
+        <p class="stp-title__meta">Phishing awareness · about 10 minutes</p>
+      </div>
+      <nav class="stp-steps" aria-label="Module parts">
+        <ol class="stp-steps__list">
+          <li><button type="button" class="stp-step" data-goto="0"><span class="stp-step__num" aria-hidden="true">1</span><span class="stp-step__name">Why it works</span><span class="stp-step__state"></span></button></li>
+          <li><button type="button" class="stp-step" data-goto="1"><span class="stp-step__num" aria-hidden="true">2</span><span class="stp-step__name">The 5 tells</span><span class="stp-step__state"></span></button></li>
+          <li><button type="button" class="stp-step" data-goto="2"><span class="stp-step__num" aria-hidden="true">3</span><span class="stp-step__name">Practice inbox</span><span class="stp-step__state"></span></button></li>
+          <li><button type="button" class="stp-step" data-goto="3"><span class="stp-step__num" aria-hidden="true">4</span><span class="stp-step__name">Check</span><span class="stp-step__state"></span></button></li>
+        </ol>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="stp-main" tabindex="-1">
+    <div class="stp-resume" id="resume-note" hidden>
+      <div class="tl-callout tl-callout--tip" role="status">
+        <span class="tl-callout__title">Welcome back</span>
+        <p id="resume-text">We’ve brought you back to where you left off.</p>
+      </div>
+    </div>
+
+    <!-- ===================== 1. Why phishing works ===================== -->
+    <section class="stp-section" id="sec-story" aria-labelledby="h-story" data-section="0">
+      <div class="stp-section__head">
+        <span class="tl-label">Part 1 of 4</span>
+        <h1 class="tl-h2 stp-focus-target" id="h-story" tabindex="-1">Why phishing works</h1>
+        <p class="tl-lead">A short story about a busy Monday, and the 5-second pause that changed how it ended.</p>
+      </div>
+
+      <div class="stp-story" id="story">
+        <!-- Scene 1 -->
+        <figure class="stp-scene" data-scene="0">
+          <div class="stp-scene__art">
+            <svg viewBox="0 0 640 400" role="img" aria-labelledby="sc1-t">
+              <title id="sc1-t">Maya stands behind the branch counter with a laptop open and a cup of coffee. A wall clock shows 8:52 and morning sun comes through the window.</title>
+              <rect width="640" height="400" fill="#FDF4DA"/>
+              <rect x="418" y="56" width="150" height="128" rx="2" fill="#FAF8F3" stroke="#1F2421" stroke-width="1.5"/>
+              <circle cx="520" cy="104" r="24" fill="#FBBF24"/>
+              <path d="M493 56v128M418 120h150" stroke="#1F2421" stroke-width="1.5"/>
+              <circle cx="330" cy="92" r="28" fill="#FAF8F3" stroke="#1F2421" stroke-width="1.5"/>
+              <path d="M330 92l-12.5 1M330 92l-13.4-12.1" stroke="#1F2421" stroke-width="2" stroke-linecap="round"/>
+              <circle cx="330" cy="92" r="2.5" fill="#1F2421"/>
+              <path d="M138 252c0-44 22-66 54-66s54 22 54 66z" fill="#0F766E"/>
+              <circle cx="170" cy="124" r="12" fill="#1F2421"/>
+              <circle cx="188" cy="146" r="29" fill="#1F2421"/>
+              <path d="M180 170h22v18h-22z" fill="#8D5524"/>
+              <circle cx="195" cy="153" r="24" fill="#8D5524"/>
+              <path d="M171 146c4-16 16-24 30-22 8 1 14 6 17 12-12-4-30-2-47 10z" fill="#1F2421"/>
+              <rect x="96" y="250" width="420" height="14" rx="2" fill="#FAF8F3" stroke="#1F2421" stroke-width="1.5"/>
+              <rect x="110" y="264" width="392" height="58" fill="#0F766E"/>
+              <rect x="262" y="176" width="124" height="74" rx="3" fill="#1F2421"/>
+              <rect x="270" y="184" width="108" height="58" rx="1" fill="#E8F2F0"/>
+              <path d="M280 196h44M280 208h80M280 220h64M280 232h72" stroke="#0F766E" stroke-width="3" stroke-linecap="round"/>
+              <circle cx="364" cy="196" r="5" fill="#FBBF24" stroke="#1F2421" stroke-width="1"/>
+              <path d="M246 250h156l-6-4H252z" fill="#1F2421"/>
+              <rect x="430" y="222" width="26" height="28" rx="2" fill="#FAF8F3" stroke="#1F2421" stroke-width="1.5"/>
+              <path d="M456 230c8 0 8 12 0 12" fill="none" stroke="#1F2421" stroke-width="1.5"/>
+              <path d="M438 214c-3-5 3-7 0-12M448 214c-3-5 3-7 0-12" fill="none" stroke="#1F2421" stroke-width="1.2" stroke-linecap="round"/>
+              <path class="stp-wave" d="M-40 352c53-14 107-14 160 0s107 14 160 0 107-14 160 0 107 14 160 0 107-14 160 0v60H-40z" fill="#0F766E"/>
+              <path d="M70 372c6-3 12-3 12 0s6 3 12 0M420 378c6-3 12-3 12 0s6 3 12 0" fill="none" stroke="#FAF8F3" stroke-width="2.5" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <figcaption class="stp-scene__text">
+            <p class="stp-scene__kicker">8:52 on a Monday</p>
+            <h2 class="stp-scene__title">The busiest ten minutes of the week</h2>
+            <p>Maya opens the Eastside branch of Harborview Credit Union in eight minutes. The cash drawer still needs counting, her coffee is too hot to drink, and her inbox has 23 new messages.</p>
+          </figcaption>
+        </figure>
+
+        <!-- Scene 2 -->
+        <figure class="stp-scene" data-scene="1" hidden>
+          <div class="stp-scene__art">
+            <svg viewBox="0 0 640 400" role="img" aria-labelledby="sc2-t">
+              <title id="sc2-t">A close view of Maya’s laptop. An email with a single bold button fills the screen, and a gold alarm clock sits beside it.</title>
+              <rect width="640" height="400" fill="#E8F2F0"/>
+              <rect x="132" y="48" width="376" height="246" rx="6" fill="#1F2421"/>
+              <rect x="146" y="62" width="348" height="218" rx="2" fill="#FAF8F3"/>
+              <rect x="146" y="62" width="348" height="30" fill="#FFFFFF"/>
+              <path d="M146 92h348" stroke="#DDD7CB" stroke-width="1.5"/>
+              <circle cx="170" cy="77" r="8" fill="#0F766E"/>
+              <path d="M186 77h90" stroke="#1F2421" stroke-width="3" stroke-linecap="round"/>
+              <path d="M170 116h150M170 134h260M170 152h230M170 170h250" stroke="#1F2421" stroke-width="3" stroke-linecap="round"/>
+              <rect x="170" y="194" width="132" height="36" rx="2" fill="#0F766E"/>
+              <path d="M188 212h96" stroke="#FAF8F3" stroke-width="3" stroke-linecap="round"/>
+              <path d="M170 254h120" stroke="#DDD7CB" stroke-width="3" stroke-linecap="round"/>
+              <path d="M104 294h432l-18 18H122z" fill="#1F2421"/>
+              <circle cx="508" cy="108" r="40" fill="#FBBF24" stroke="#1F2421" stroke-width="1.5"/>
+              <circle cx="508" cy="108" r="30" fill="#FAF8F3" stroke="#1F2421" stroke-width="1.5"/>
+              <path d="M508 108V86M508 108l14 8" stroke="#1F2421" stroke-width="2.5" stroke-linecap="round"/>
+              <path d="M470 70l-10-10M546 70l10-10M490 152l-8 10M526 152l8 10" stroke="#1F2421" stroke-width="2" stroke-linecap="round"/>
+              <path d="M556 92l14-4M558 112h14M556 130l14 4" stroke="#1F2421" stroke-width="2" stroke-linecap="round"/>
+              <path class="stp-wave" d="M-40 356c53-12 107-12 160 0s107 12 160 0 107-12 160 0 107 12 160 0 107-12 160 0v60H-40z" fill="#0F766E"/>
+            </svg>
+          </div>
+          <figcaption class="stp-scene__text">
+            <p class="stp-scene__kicker">A message that looks routine</p>
+            <h2 class="stp-scene__title">“Your password expires today”</h2>
+            <p>One email is from “Harborview IT”. It uses her first name and the credit union’s logo. It says her password expires today and she has 30 minutes to sign in and keep access. There’s one big button: Keep my access.</p>
+          </figcaption>
+        </figure>
+
+        <!-- Scene 3 -->
+        <figure class="stp-scene" data-scene="2" hidden>
+          <div class="stp-scene__art">
+            <svg viewBox="0 0 640 400" role="img" aria-labelledby="sc3-t">
+              <title id="sc3-t">Envelopes float on calm water. A single fishing line drops from above, its hook resting beside one envelope.</title>
+              <rect width="640" height="400" fill="#FAF8F3"/>
+              <circle cx="132" cy="92" r="30" fill="#FBBF24"/>
+              <rect y="214" width="640" height="186" fill="#E8F2F0"/>
+              <path class="stp-wave" d="M-40 214c53-10 107-10 160 0s107 10 160 0 107-10 160 0 107 10 160 0 107-10 160 0" fill="none" stroke="#0F766E" stroke-width="3"/>
+              <path d="M392 0v236" stroke="#1F2421" stroke-width="1.5"/>
+              <path d="M392 236v18c0 12-18 12-18 0v-6" fill="none" stroke="#1F2421" stroke-width="2.5" stroke-linecap="round"/>
+              <g transform="rotate(-6 432 236)">
+                <rect x="402" y="214" width="62" height="42" rx="2" fill="#FFFFFF" stroke="#1F2421" stroke-width="1.5"/>
+                <path d="M402 214l31 22 31-22" fill="none" stroke="#1F2421" stroke-width="1.5" stroke-linejoin="round"/>
+              </g>
+              <g transform="rotate(4 214 240)">
+                <rect x="186" y="222" width="56" height="38" rx="2" fill="#FFFFFF" stroke="#1F2421" stroke-width="1.5"/>
+                <path d="M186 222l28 20 28-20" fill="none" stroke="#1F2421" stroke-width="1.5" stroke-linejoin="round"/>
+              </g>
+              <g transform="rotate(-3 548 236)">
+                <rect x="522" y="220" width="52" height="36" rx="2" fill="#FFFFFF" stroke="#1F2421" stroke-width="1.5"/>
+                <path d="M522 220l26 18 26-18" fill="none" stroke="#1F2421" stroke-width="1.5" stroke-linejoin="round"/>
+              </g>
+              <g transform="rotate(7 82 244)">
+                <rect x="58" y="228" width="48" height="32" rx="2" fill="#FFFFFF" stroke="#1F2421" stroke-width="1.5"/>
+                <path d="M58 228l24 16 24-16" fill="none" stroke="#1F2421" stroke-width="1.5" stroke-linejoin="round"/>
+              </g>
+              <path d="M80 300c7.5-3 15-3 15 0s7.5 3 15 0M300 320c7.5-3 15-3 15 0s7.5 3 15 0M480 300c7.5-3 15-3 15 0s7.5 3 15 0M200 356c7.5-3 15-3 15 0s7.5 3 15 0M560 352c7.5-3 15-3 15 0s7.5 3 15 0" fill="none" stroke="#0F766E" stroke-width="2.5" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <figcaption class="stp-scene__text">
+            <p class="stp-scene__kicker">Why it works</p>
+            <h2 class="stp-scene__title">It borrows trust and adds pressure</h2>
+            <p>Phishing rarely breaks through a firewall. It borrows a name you trust, adds a deadline, and arrives when you’re busy. Attackers send thousands of these. They only need one person in a hurry to tap the button.</p>
+          </figcaption>
+        </figure>
+
+        <!-- Scene 4 -->
+        <figure class="stp-scene" data-scene="3" hidden>
+          <div class="stp-scene__art">
+            <svg viewBox="0 0 640 400" role="img" aria-labelledby="sc4-t">
+              <title id="sc4-t">A pointer rests on a link without clicking. A magnifying glass enlarges the real address shown at the bottom of the screen, highlighted in gold.</title>
+              <rect width="640" height="400" fill="#FDF4DA"/>
+              <rect x="96" y="44" width="448" height="262" rx="4" fill="#FFFFFF" stroke="#1F2421" stroke-width="1.5"/>
+              <path d="M96 76h448" stroke="#DDD7CB" stroke-width="1.5"/>
+              <circle cx="116" cy="60" r="5" fill="#DDD7CB"/><circle cx="134" cy="60" r="5" fill="#DDD7CB"/><circle cx="152" cy="60" r="5" fill="#DDD7CB"/>
+              <path d="M128 110h220M128 130h300M128 150h260" stroke="#1F2421" stroke-width="3" stroke-linecap="round"/>
+              <path d="M128 182h168" stroke="#0F766E" stroke-width="3" stroke-linecap="round"/>
+              <path d="M128 189h168" stroke="#0F766E" stroke-width="1.5"/>
+              <path d="M262 176l0 34 8-8 6 14 6-3-6-14h11z" fill="#FFFFFF" stroke="#1F2421" stroke-width="1.5" stroke-linejoin="round"/>
+              <rect x="96" y="276" width="448" height="30" fill="#FAF8F3"/>
+              <path d="M96 276h448" stroke="#DDD7CB" stroke-width="1.5"/>
+              <rect x="110" y="284" width="190" height="14" rx="2" fill="#FBBF24"/>
+              <circle cx="246" cy="290" r="62" fill="none" stroke="#1F2421" stroke-width="5"/>
+              <path d="M290 334l46 46" stroke="#1F2421" stroke-width="10" stroke-linecap="round"/>
+              <path class="stp-wave" d="M-40 372c53-10 107-10 160 0s107 10 160 0 107-10 160 0 107 10 160 0 107-10 160 0v40H-40z" fill="#0F766E"/>
+            </svg>
+          </div>
+          <figcaption class="stp-scene__text">
+            <p class="stp-scene__kicker">The pause</p>
+            <h2 class="stp-scene__title">Five seconds, two checks</h2>
+            <p>Maya stops. She rests her pointer on the button without clicking, and the real address appears at the bottom of the screen: it ends in <span class="stp-mono">harborview-it.test</span>, not <span class="stp-mono">harborview.example</span>. The sender’s address doesn’t match either.</p>
+          </figcaption>
+        </figure>
+
+        <!-- Scene 5 -->
+        <figure class="stp-scene" data-scene="4" hidden>
+          <div class="stp-scene__art">
+            <svg viewBox="0 0 640 400" role="img" aria-labelledby="sc5-t">
+              <title id="sc5-t">A lighthouse on dark rocks shines a pale gold beam across the harbor, where a small boat sails safely on calm water.</title>
+              <rect width="640" height="400" fill="#E8F2F0"/>
+              <path d="M214 104L640 20v190z" fill="#FDF4DA"/>
+              <path d="M150 300l14-180h44l14 180z" fill="#FAF8F3" stroke="#1F2421" stroke-width="1.5" stroke-linejoin="round"/>
+              <path d="M160 170h52l2 30h-56zM155 236h62l2 30h-66z" fill="#0F766E"/>
+              <rect x="160" y="84" width="52" height="36" rx="2" fill="#FBBF24" stroke="#1F2421" stroke-width="1.5"/>
+              <path d="M152 84h68l-34-28z" fill="#1F2421"/>
+              <path d="M150 120h72" stroke="#1F2421" stroke-width="3" stroke-linecap="round"/>
+              <path d="M96 318c10-30 40-34 64-30 20-14 54-12 72 0 18-4 36 6 40 30z" fill="#1F2421"/>
+              <path class="stp-wave" d="M-40 316c53-12 107-12 160 0s107 12 160 0 107-12 160 0 107 12 160 0 107-12 160 0v100H-40z" fill="#0F766E"/>
+              <path d="M436 300h92l-14 18h-64z" fill="#FAF8F3" stroke="#1F2421" stroke-width="1.5" stroke-linejoin="round"/>
+              <path d="M480 300v-64l34 56z" fill="#FBBF24" stroke="#1F2421" stroke-width="1.5" stroke-linejoin="round"/>
+              <path d="M320 352c7.5-3 15-3 15 0s7.5 3 15 0M520 362c7.5-3 15-3 15 0s7.5 3 15 0M80 360c7.5-3 15-3 15 0s7.5 3 15 0" fill="none" stroke="#FAF8F3" stroke-width="2.5" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <figcaption class="stp-scene__text">
+            <p class="stp-scene__kicker">One report protects everyone</p>
+            <h2 class="stp-scene__title">She presses Report</h2>
+            <p>Within the hour, the security team removes the email from 140 inboxes across the credit union. Two people had already opened it. Nobody signed in. That 5-second pause is what the rest of this module is about.</p>
+          </figcaption>
+        </figure>
+
+        <div class="stp-pager">
+          <button type="button" class="tl-btn tl-btn--secondary" id="story-back">Back</button>
+          <p class="stp-pager__count" id="story-count">Scene 1 of 5</p>
+          <button type="button" class="tl-btn tl-btn--primary" id="story-next">Next scene</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== 2. The 5 tells ===================== -->
+    <section class="stp-section" id="sec-tells" aria-labelledby="h-tells" data-section="1" hidden>
+      <div class="stp-section__head">
+        <span class="tl-label">Part 2 of 4</span>
+        <h1 class="tl-h2 stp-focus-target" id="h-tells" tabindex="-1">The 5 tells</h1>
+        <p class="tl-lead">Most phishing gives itself away in one of 5 places. Learn where to look and you’ll catch most of it.</p>
+      </div>
+
+      <ol class="stp-tellnav" aria-label="Tells">
+        <li><button type="button" class="stp-tellnav__btn" data-tell="0"><span class="stp-tellnav__num">1</span> Sender</button></li>
+        <li><button type="button" class="stp-tellnav__btn" data-tell="1"><span class="stp-tellnav__num">2</span> Urgency</button></li>
+        <li><button type="button" class="stp-tellnav__btn" data-tell="2"><span class="stp-tellnav__num">3</span> Links</button></li>
+        <li><button type="button" class="stp-tellnav__btn" data-tell="3"><span class="stp-tellnav__num">4</span> Attachments</button></li>
+        <li><button type="button" class="stp-tellnav__btn" data-tell="4"><span class="stp-tellnav__num">5</span> Requests</button></li>
+      </ol>
+
+      <!-- Tell 1 -->
+      <article class="stp-tell" data-tell="0" aria-labelledby="tell-h0">
+        <div class="stp-tell__text">
+          <p class="stp-tell__kicker">Tell 1 of 5</p>
+          <h2 class="tl-h3 stp-tell__title" id="tell-h0" tabindex="-1">A sender address that doesn’t fit</h2>
+          <p>Anyone can type any display name. Look past the name to the address after it. At Harborview, real addresses end in <span class="stp-mono">@harborview.example</span>. Watch for lookalikes: an extra word, a hyphen, or a zero in place of an “o”.</p>
+          <p class="stp-tell__do"><strong>What to do:</strong> tap or hover the sender’s name to show the full address, then read it to the end.</p>
+        </div>
+        <div class="stp-specimen" aria-label="Example email header">
+          <p class="stp-specimen__label">Example</p>
+          <div class="stp-specimen__mail">
+            <div class="stp-specimen__row"><span class="stp-specimen__key">From</span><span>Harborview IT Service Desk <mark class="stp-hl">&lt;it-desk@harborview-helpdesk.test&gt;</mark></span></div>
+            <div class="stp-specimen__row"><span class="stp-specimen__key">Subject</span><span>Scheduled maintenance tonight</span></div>
+          </div>
+          <p class="stp-specimen__note"><span class="stp-specimen__tag">Tell</span> The name says Harborview, but the address ends in <span class="stp-mono">harborview-helpdesk.test</span>. That’s someone else’s domain.</p>
+        </div>
+      </article>
+
+      <!-- Tell 2 -->
+      <article class="stp-tell" data-tell="1" aria-labelledby="tell-h1" hidden>
+        <div class="stp-tell__text">
+          <p class="stp-tell__kicker">Tell 2 of 5</p>
+          <h2 class="tl-h3 stp-tell__title" id="tell-h1" tabindex="-1">Urgency or pressure</h2>
+          <p>Pressure is designed to skip your judgment. “Within 30 minutes”, “final notice”, “or your account will be closed”, and “keep this between us” are all ways of saying “don’t stop to check”.</p>
+          <p class="stp-tell__do"><strong>What to do:</strong> treat urgency as a reason to slow down. A real deadline survives a 5-minute check.</p>
+        </div>
+        <div class="stp-specimen" aria-label="Example email subject and opening line">
+          <p class="stp-specimen__label">Example</p>
+          <div class="stp-specimen__mail">
+            <div class="stp-specimen__row"><span class="stp-specimen__key">Subject</span><span><mark class="stp-hl">Final notice: access ends in 30 minutes</mark></span></div>
+            <p class="stp-specimen__body">Your account will be <mark class="stp-hl">locked today</mark> unless you confirm your details now.</p>
+          </div>
+          <p class="stp-specimen__note"><span class="stp-specimen__tag">Tell</span> Two pressure phrases in 2 lines. Real IT notices give days, not minutes.</p>
+        </div>
+      </article>
+
+      <!-- Tell 3 -->
+      <article class="stp-tell" data-tell="2" aria-labelledby="tell-h2" hidden>
+        <div class="stp-tell__text">
+          <p class="stp-tell__kicker">Tell 3 of 5</p>
+          <h2 class="tl-h3 stp-tell__title" id="tell-h2" tabindex="-1">A link that doesn’t match</h2>
+          <p>The words you see on a link can say anything. The real address is what counts. On a laptop, rest your pointer on the link and read the address that appears at the bottom of the window. On a phone, press and hold the link.</p>
+          <p class="stp-tell__do"><strong>What to do:</strong> find the domain, the part just before the first single slash, and read it from right to left. <span class="stp-mono">harborview.example.login.test</span> belongs to <span class="stp-mono">login.test</span>.</p>
+        </div>
+        <div class="stp-specimen" aria-label="Example link and its real address">
+          <p class="stp-specimen__label">Example</p>
+          <div class="stp-specimen__mail">
+            <p class="stp-specimen__body">Review your benefits at <span class="stp-fakelink">https://intranet.harborview.example/benefits</span></p>
+            <div class="stp-specimen__status"><span class="stp-specimen__key">Real address</span><mark class="stp-hl stp-mono">https://harborview-benefits.test/login</mark></div>
+          </div>
+          <p class="stp-specimen__note"><span class="stp-specimen__tag">Tell</span> The text shows our intranet. The link really goes to <span class="stp-mono">harborview-benefits.test</span>.</p>
+        </div>
+      </article>
+
+      <!-- Tell 4 -->
+      <article class="stp-tell" data-tell="3" aria-labelledby="tell-h3" hidden>
+        <div class="stp-tell__text">
+          <p class="stp-tell__kicker">Tell 4 of 5</p>
+          <h2 class="tl-h3 stp-tell__title" id="tell-h3" tabindex="-1">An attachment you weren’t expecting</h2>
+          <p>Ask one question: was I expecting this? Be extra careful with invoices, “scans” and shared documents from people or services you don’t work with, and with files ending in .zip, .html or .exe, or with a double ending like .pdf.html.</p>
+          <p class="stp-tell__do"><strong>What to do:</strong> if you weren’t expecting it, check with the sender another way, by phone or chat, before you open it.</p>
+        </div>
+        <div class="stp-specimen" aria-label="Example attachment">
+          <p class="stp-specimen__label">Example</p>
+          <div class="stp-specimen__mail">
+            <p class="stp-specimen__body">Please see the attached remittance advice for payment 0419.</p>
+            <div class="stp-attach"><svg class="stp-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H6v18h12V7z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M14 3v4h4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg><mark class="stp-hl">Remittance_advice_0419.pdf.html</mark><span class="stp-attach__size">2 KB</span></div>
+          </div>
+          <p class="stp-specimen__note"><span class="stp-specimen__tag">Tell</span> You don’t handle remittances, and the file ends in .html, not .pdf. It’s a web page pretending to be a document.</p>
+        </div>
+      </article>
+
+      <!-- Tell 5 -->
+      <article class="stp-tell" data-tell="4" aria-labelledby="tell-h4" hidden>
+        <div class="stp-tell__text">
+          <p class="stp-tell__kicker">Tell 5 of 5</p>
+          <h2 class="tl-h3 stp-tell__title" id="tell-h4" tabindex="-1">A request for a login or a payment</h2>
+          <p>This is what the attacker is really after. Harborview IT will never ask for your password by email. Treat any request to sign in from a link, share a code, buy gift cards, or change bank details as a request to check first.</p>
+          <p class="stp-tell__do"><strong>What to do:</strong> confirm by phone, using a number you already know, not one in the email.</p>
+        </div>
+        <div class="stp-specimen" aria-label="Example request">
+          <p class="stp-specimen__label">Example</p>
+          <div class="stp-specimen__mail">
+            <div class="stp-specimen__row"><span class="stp-specimen__key">From</span><span>Daniel Okafor, CEO</span></div>
+            <p class="stp-specimen__body">I’m in meetings all day. Could you <mark class="stp-hl">buy 4 gift cards and send me the codes</mark>? I’ll pay you back tonight.</p>
+          </div>
+          <p class="stp-specimen__note"><span class="stp-specimen__tag">Tell</span> A payment request that can’t be traced or undone, plus pressure. Call the CEO’s office before doing anything.</p>
+        </div>
+      </article>
+
+      <div class="stp-pager">
+        <button type="button" class="tl-btn tl-btn--secondary" id="tell-back">Back</button>
+        <p class="stp-pager__count" id="tell-count" aria-hidden="true"></p>
+        <button type="button" class="tl-btn tl-btn--primary" id="tell-next">Next tell</button>
+      </div>
+    </section>
+
+    <!-- ===================== 3. Practice inbox ===================== -->
+    <section class="stp-section stp-section--wide" id="sec-inbox" aria-labelledby="h-inbox" data-section="2" hidden>
+      <div class="stp-section__head">
+        <span class="tl-label">Part 3 of 4</span>
+        <h1 class="tl-h2 stp-focus-target" id="h-inbox" tabindex="-1">Practice inbox</h1>
+        <p class="tl-lead">You work at Harborview Credit Union, and this is your inbox. Open each of the 8 emails. Rest your pointer on links, or press and hold them on a phone, to see where they really go. Then choose <b>Mark as safe</b> or <b>Report phishing</b>.</p>
+      </div>
+
+      <div class="stp-inbox-progress">
+        <p class="stp-inbox-progress__text" id="inbox-progress">0 of 8 answered</p>
+        <div class="tl-progress" aria-hidden="true"><span class="tl-progress__bar" id="inbox-bar" style="width: 0%"></span></div>
+      </div>
+
+      <div class="mail" id="mail" data-view="list">
+        <div class="mail__top" aria-hidden="true">
+          <span class="mail__app"><svg class="stp-icon" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M3.5 6l8.5 7 8.5-7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>Mail</span>
+          <span class="mail__search"><svg class="stp-icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M16 16l4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>Search mail</span>
+          <span class="mail__me">You · Member services</span>
+        </div>
+        <div class="mail__body">
+          <div class="mail__rail" aria-hidden="true">
+            <span class="mail__folder mail__folder--current">Inbox <span class="mail__folder-count">8</span></span>
+            <span class="mail__folder">Flagged</span>
+            <span class="mail__folder">Sent</span>
+            <span class="mail__folder">Archive</span>
+            <span class="mail__folder">Junk</span>
+          </div>
+          <div class="mail__list" id="mail-list-wrap">
+            <h2 class="mail__list-title" id="mail-list-title">Inbox</h2>
+            <ul class="mail__items" id="mail-list" aria-labelledby="mail-list-title"></ul>
+          </div>
+          <div class="mail__reader" id="mail-reader" role="region" aria-label="Open email">
+            <div class="mail__empty" id="mail-empty">
+              <svg viewBox="0 0 120 80" aria-hidden="true" class="mail__empty-art"><rect x="20" y="14" width="80" height="54" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M20 14l40 30 40-30" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+              <p>Choose an email from the list to open it.</p>
+            </div>
+            <article class="mail__message" id="mail-message" hidden></article>
+            <!-- The "status bar" a browser shows when you hover a link -->
+            <div class="mail__status" id="mail-status" aria-hidden="true" hidden></div>
+          </div>
+        </div>
+        <!-- Popover for a tapped link or attachment -->
+        <div class="mail__pop" id="mail-pop" role="dialog" aria-modal="false" aria-labelledby="mail-pop-title" hidden>
+          <p class="mail__pop-title" id="mail-pop-title">Where this link really goes</p>
+          <p class="mail__pop-url stp-mono" id="mail-pop-url"></p>
+          <p class="mail__pop-note" id="mail-pop-note">We’ve shown you the address instead of opening it. In your real inbox, this is the moment to check.</p>
+          <button type="button" class="tl-btn tl-btn--secondary tl-btn--sm" id="mail-pop-close">Close</button>
+        </div>
+      </div>
+
+      <div class="stp-continue">
+        <button type="button" class="tl-btn tl-btn--primary" id="inbox-next" disabled aria-describedby="inbox-next-hint">Continue to the check</button>
+        <p class="tl-small" id="inbox-next-hint">Answer all 8 emails to continue.</p>
+      </div>
+    </section>
+
+    <!-- ===================== 4. Check ===================== -->
+    <section class="stp-section" id="sec-check" aria-labelledby="h-check" data-section="3" hidden>
+      <div class="stp-section__head">
+        <span class="tl-label">Part 4 of 4</span>
+        <h1 class="tl-h2 stp-focus-target" id="h-check" tabindex="-1">Check what you know</h1>
+        <p class="tl-lead" id="check-lead">6 questions. You need 80% (5 of 6) to pass. Your first answer to each question counts.</p>
+      </div>
+
+      <div class="stp-quiz" id="quiz"></div>
+
+      <div class="stp-result" id="result" hidden></div>
+    </section>
+  </main>
+
+  <footer class="stp-footer">
+    <div class="stp-footer__inner">
+      <img src="assets/logo-mark.svg" alt="" width="28" height="28">
+      <p class="tl-fine">Made by Tideline Learning Studio. Harborview Credit Union, its people and every address in this module are fictional. Addresses use reserved example domains (.example, .test, example.com) that can’t reach a real site.</p>
+    </div>
+  </footer>
+
+  <script src="js/content.js"></script>
+  <script src="js/scorm.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

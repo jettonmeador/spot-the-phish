@@ -1,0 +1,17 @@
+{
+  "name": "spot-the-phish",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Spot the Phish: a 10-minute phishing awareness module, packaged as SCORM 1.2. A Tideline Learning Studio project.",
+  "scripts": {
+    "build": "node scripts/build.cjs",
+    "serve": "node scripts/serve.cjs",
+    "check": "node scripts/check.cjs index.html harness/index.html",
+    "test": "node tests/scorm.test.cjs && node tests/a11y.test.cjs",
+    "verify": "npm run build && npm run check && npm test"
+  },
+  "devDependencies": {
+    "axe-core": "4.11.0",
+    "playwright": "1.63.0"
+  }
+}
